@@ -1,6 +1,6 @@
 # Historias de Usuario (RF1–RF5) · Feria Andina
 
-Fuente de requerimientos: [Requerimientos funcionales.docx](./Requerimientos%20funcionales.docx)
+Fuente de requerimientos: [Requerimientos-funcionales.docx](./Requerimientos-funcionales.docx)
 Reglas técnicas y de dominio: [AGENTS.md](../AGENTS.md)
 
 ---

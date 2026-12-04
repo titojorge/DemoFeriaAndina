@@ -3,7 +3,7 @@
 ## 2026-12-04 · Descomposición de requerimientos funcionales RF1–RF5 en historias de usuario
 
 ### Contexto
-Se relevaron los requerimientos funcionales del MVP en [Requerimientos funcionales.docx](./Requerimientos%20funcionales.docx) y las reglas del proyecto en [AGENTS.md](../AGENTS.md) para definir el backlog inicial de producto.
+Se relevaron los requerimientos funcionales del MVP en [Requerimientos-funcionales.docx](./Requerimientos-funcionales.docx) y las reglas del proyecto en [AGENTS.md](../AGENTS.md) para definir el backlog inicial de producto.
 
 ### Decisiones tomadas
 1. **Alcance estricto al documento base:** Cada requerimiento (RF1 a RF5) se transformó en una historia de usuario con el formato «Como [rol], quiero [acción], para [beneficio]», sin incorporar funcionalidades externas al documento de requerimientos (por ejemplo, registro de usuarios, recuperación de contraseña, pasarelas de pago o exportación de reportes).
@@ -15,5 +15,5 @@ Se relevaron los requerimientos funcionales del MVP en [Requerimientos funcional
 4. **Registro documental:** Se creó [historias-usuario.md](./historias-usuario.md) y se completó la tabla `## Backlog priorizado` en [plan.md](./plan.md).
 
 ### Validación realizada
-- Verificación manual de trazabilidad 1:1 entre `RF1`–`RF5` de [Requerimientos funcionales.docx](./Requerimientos%20funcionales.docx), [historias-usuario.md](./historias-usuario.md) y [plan.md](./plan.md).
+- Verificación manual de trazabilidad 1:1 entre `RF1`–`RF5` de [Requerimientos-funcionales.docx](./Requerimientos-funcionales.docx), [historias-usuario.md](./historias-usuario.md) y [plan.md](./plan.md).
 - Confirmación de ausencia de código ejecutable o `package.json` en la etapa actual (solo documentación en `docs/`).
