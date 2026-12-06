@@ -34,6 +34,7 @@
 - *Estilos:* Utilizar CSS Modules.
 
 ## 6. Flujo de Trabajo, Testing y Revisión
+- *Ciclo de historia de usuario (skill del equipo):* Para trabajar cualquier historia (`RF1`–`RF5`), issue o rama `feature/<issue>-<nombre>`, seguir obligatoriamente la skill `.agents/skills/ciclo-historia-usuario/SKILL.md` (5 fases: Diseño → Código → Tests → Docs → Review y CI) y sus prompts en `.agents/skills/ciclo-historia-usuario/assets/prompts-arranque.md`.
 - *Desarrollo incremental:* Construir funcionalidades paso a paso, tomando los documentos aprobados en docs/ como fuente de contexto. No avanzar sin validar el resultado del paso anterior.
 - *Protocolo de revisión de código:*
   1. Analizar y comprender el código antes de modificar archivos.
