@@ -14,7 +14,7 @@
 - *Idioma del dominio:* Nombres de variables, funciones, rutas y entidades en español (producto, pedido, cooperativa).
 - *TypeScript estricto:* Prohibido el uso de any. Tipar explícitamente props, hooks, parámetros y todas las interfaces de respuesta de los endpoints.
 - *Commits:* Seguir el estándar Conventional Commits (feat:, fix:, docs:, test:).
-- *Documentación:* Documentar el código de manera clara y mantener actualizados los contratos y decisiones en docs/ (incluyendo docs/cadena.md).
+- *Documentación:* Documentar el código de manera clara y mantener actualizados los contratos y decisiones en docs/ (incluyendo docs/bitacora.md).
 - *Estructura:* Ubicar los tests en carpetas dedicadas a pruebas y respetar estrictamente la arquitectura de carpetas existente.
 
 ## 4. Reglas del Backend (/api)
@@ -41,7 +41,7 @@
   2. Documentar cada hallazgo con evidencia y emitir un veredicto: aceptar, ajustar o descartar.
   3. Al corregir un bug, escribir primero un test que reproduzca el fallo, aplicar el cambio mínimo necesario y volver a verificar.
 - *Calidad de los tests:* Incluir pruebas de API, componentes y reglas de negocio (no limitarse a verificar que un endpoint devuelve 200 o que un componente renderiza).
-- *Verificación y bitácora:* Ejecutar npm test y npm run lint antes de dar por cerrado cualquier cambio, y registrar las decisiones técnicas y pruebas de validación en docs/cadena.md.
+- *Verificación y bitácora:* Ejecutar npm test y npm run lint antes de dar por cerrado cualquier cambio, y registrar las decisiones importantes y pruebas de validación en docs/bitacora.md.
 
 ## 7. Prohibiciones (No hacer)
 - *No* usar any, key={index}, ni dejar props o respuestas HTTP sin tipar.

@@ -47,7 +47,7 @@ No escribas los tests todavía.
 ---
 
 ## 4. Docs · Que la documentación diga la verdad
-- Actualizar `README`, `CHANGELOG` y `docs/cadena.md` en el mismo PR que cambia el comportamiento.
+- Actualizar `README`, `CHANGELOG` y `docs/bitacora.md` en el mismo PR que cambia el comportamiento.
 - Comparar `docs/openapi.yaml` con las rutas reales antes de cerrar cada sprint.
 
 **Prompt de arranque:**

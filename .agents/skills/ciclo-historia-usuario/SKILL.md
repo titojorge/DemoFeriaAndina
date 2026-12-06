@@ -20,7 +20,7 @@ No activar para consultas conceptuales aisladas sin cambios sobre una historia.
 - No implementar sin mostrar primero el plan (archivos a tocar y por qué) alineado a `AGENTS.md`.
 - Trabajar una historia por rama (`feature/<issue>-<nombre>`) y un PR por historia enlazado a `#<issue>`.
 - Listar y validar casos borde antes de escribir los tests; cubrir cada endpoint nuevo con test de integración.
-- Actualizar `README`, `CHANGELOG` y `docs/cadena.md` en el mismo PR; listar diferencias entre `docs/openapi.yaml` y las rutas reales antes de modificarlas.
+- Actualizar `README`, `CHANGELOG` y `docs/bitacora.md` en el mismo PR; listar diferencias entre `docs/openapi.yaml` y las rutas reales antes de modificarlas.
 - Cumplir `AGENTS.md`: SQL parametrizado, sin `any`, sin dependencias nuevas no acordadas, sin `git push` desde el agente.
 - No aprobar ni mergear a `main` sin descripción del PR, revisión humana con veredicto (`aceptar`, `ajustar`, `descartar`) y checks en verde (`npm run lint` y `npm test`).
 
@@ -40,7 +40,7 @@ No activar para consultas conceptuales aisladas sin cambios sobre una historia.
 2. **Fase 1 · Diseño:** Actualizar `docs/openapi.yaml` (ruta, método, parámetros, respuestas, errores) y definir tablas/consultas SQL sin escribir código. Esperar aprobación en PR.
 3. **Fase 2 · Código:** Confirmar rama `feature/<issue>-<nombre>`. Mostrar plan de archivos y luego implementar según `AGENTS.md` y OpenAPI. Revisar tipos, estado, SQL y códigos HTTP; usar Conventional Commits.
 4. **Fase 3 · Tests:** Listar casos borde por regla de negocio y validarlos antes de escribir tests. Sumar test de integración por endpoint nuevo con base de prueba y comprobar que detecta la ruptura de la regla.
-5. **Fase 4 · Docs:** Actualizar `README`, `CHANGELOG` y `docs/cadena.md` en el mismo PR. Comparar `docs/openapi.yaml` contra las rutas reales y listar diferencias antes de editar.
+5. **Fase 4 · Docs:** Actualizar `README`, `CHANGELOG` y `docs/bitacora.md` en el mismo PR. Comparar `docs/openapi.yaml` contra las rutas reales y listar diferencias antes de editar.
 6. **Fase 5 · Review y CI:** Generar descripción del PR con `#<issue>`. En code review, documentar cada hallazgo con evidencia y veredicto (`aceptar`, `ajustar`, `descartar`). Verificar `npm run lint` y `npm test` en verde.
 
 ## Output Contract
