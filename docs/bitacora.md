@@ -35,3 +35,12 @@
 - Decisión: 🟡 ajustado
 - Por qué: Se aceptó la estructura propuesta, pero las personas responsables en `Asignación del equipo` fueron ajustadas manualmente por el equipo, se decidió dejar pendientes fechas de sprints, métricas de impacto y errores típicos de la IA hasta contar con datos reales de desarrollo, y se acordó eliminar la bitácora duplicada para mantener únicamente `docs/bitacora.md`.
 - Cómo lo verificamos: review (contraste manual contra las capturas de roles, gitflow, ciclo HU y bitácora, lectura de `docs/plan.md`, `AGENTS.md`, `.agents/skills/ciclo-historia-usuario/SKILL.md`, `docs/impacto.md` y `docs/cheatsheet.md`).
+
+## 2026-12-06 · Configuración de tablero en GitHub Projects, milestones e issues (#1–#6)
+- Quién: Fabián Choque
+- Herramienta: Antigravity
+- Prompt (resumido o link a la skill): Configurar el tablero de GitHub Projects (`@titojorge's FeriaAndinaProject`) según `projects.png`, creando los milestones `Sprint 1` y `Sprint 2`, el issue inicial de setup (`#1`) y los issues `RF1`–`RF5` (`#2`–`#6`) con sus campos (`Status`, `Size`, `Priority`) y enlaces en `docs/plan.md`.
+- Qué propuso la IA: Reutilizar el Project `#1` ya vinculado al repositorio (con sus 7 workflows automáticos activos), crear milestones `Sprint 1` y `Sprint 2`, cargar 6 issues (`#1` Setup inicial + `#2`–`#6` `RF1`–`RF5`), asociarlos al tablero con `Size` (`S`/`M`/`L`), `Priority` (`P0` Sprint 1 / `P1` Sprint 2) y `Status` (`Ready` Sprint 1 / `Backlog` Sprint 2), y enlazar cada issue en `docs/plan.md`.
+- Decisión: 🟢 aceptado
+- Por qué: Deja el backlog trazable de punta a punta entre `docs/historias-usuario.md`, `docs/plan.md`, GitHub Issues y el tablero de GitHub Projects sin duplicar tableros.
+- Cómo lo verificamos: prueba manual y review (consulta vía `gh project item-list` y `gh issue list`, verificación de milestones, campos `Status`/`Size`/`Priority` y enlaces en `docs/plan.md`).

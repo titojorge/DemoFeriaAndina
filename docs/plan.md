@@ -25,13 +25,17 @@
 | Todos | Bitácora | Pendiente |
 
 ## Backlog priorizado
+
+> Tablero del equipo: [FeriaAndinaProject (#1)](https://github.com/users/titojorge/projects/1)
+
 | # | Historia (link al issue) | Estimación | Responsable | Sprint |
 |---|---|---|---|---|
-| RF1 | [Login simple con dos roles (`cooperativa` y `comprador`)](./historias-usuario.md#rf1--login-simple-con-dos-roles-cooperativa-y-comprador) | S | Pendiente | Sprint 1 |
-| RF2 | [ABM de productos con stock](./historias-usuario.md#rf2--abm-de-productos-con-stock) | M | Pendiente | Sprint 1 |
-| RF3 | [Armado y confirmación de pedido validando stock](./historias-usuario.md#rf3--armado-y-confirmaci%C3%B3n-de-pedido-validando-stock) | L | Pendiente | Sprint 2 |
-| RF4 | [Cambio de estado del pedido](./historias-usuario.md#rf4--cambio-de-estado-del-pedido) | S | Pendiente | Sprint 2 |
-| RF5 | [Panel con ventas por producto y por mes](./historias-usuario.md#rf5--panel-con-ventas-por-producto-y-por-mes) | M | Pendiente | Sprint 2 |
+| Setup | [#1 · Setup inicial del proyecto (`api/`, `web/`, base de datos, tests y pipeline)](https://github.com/titojorge/DemoFeriaAndina/issues/1) | M | Fabián Choque, Darío Mamani | Sprint 1 |
+| RF1 | [#2 · Login simple con dos roles (`cooperativa` y `comprador`)](https://github.com/titojorge/DemoFeriaAndina/issues/2) ([detalle](./historias-usuario.md#rf1--login-simple-con-dos-roles-cooperativa-y-comprador)) | S | Lucas Ramos | Sprint 1 |
+| RF2 | [#3 · ABM de productos con stock](https://github.com/titojorge/DemoFeriaAndina/issues/3) ([detalle](./historias-usuario.md#rf2--abm-de-productos-con-stock)) | M | Jorge Zoto | Sprint 1 |
+| RF3 | [#4 · Armado y confirmación de pedido validando stock](https://github.com/titojorge/DemoFeriaAndina/issues/4) ([detalle](./historias-usuario.md#rf3--armado-y-confirmaci%C3%B3n-de-pedido-validando-stock)) | L | Pendiente | Sprint 2 |
+| RF4 | [#5 · Cambio de estado del pedido](https://github.com/titojorge/DemoFeriaAndina/issues/5) ([detalle](./historias-usuario.md#rf4--cambio-de-estado-del-pedido)) | S | Pendiente | Sprint 2 |
+| RF5 | [#6 · Panel con ventas por producto y por mes](https://github.com/titojorge/DemoFeriaAndina/issues/6) ([detalle](./historias-usuario.md#rf5--panel-con-ventas-por-producto-y-por-mes)) | M | Pendiente | Sprint 2 |
 
 ## Sprints
 - **Sprint 1** (fechas por definir) — *Base técnica, acceso y catálogo:* configuración inicial del proyecto (`api/`, `web/`, base de datos, tests y pipeline) + **RF1** (`S`) + **RF2** (`M`).
