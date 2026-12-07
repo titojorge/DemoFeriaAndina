@@ -20,7 +20,7 @@ Definidos en [AGENTS.md](../AGENTS.md):
 ## 3. Reglas clave de `AGENTS.md`
 - **Dominio en español:** variables, funciones, rutas y entidades (`producto`, `pedido`, `cooperativa`).
 - **TypeScript estricto:** prohibido `any`; tipar props, hooks, parámetros y respuestas HTTP.
-- **Backend (`/api`):** validar en la puerta (`400` con `{ error }`), `200` con `[]` en listas vacías, `404` si no existe o es de otra cooperativa, `500` genérico sin exponer stack ni `error.message`; SQL siempre parametrizado; secretos solo en `process.env`.
+- **Backend (`/api`):** validar en la puerta (`400` con `{ error }`), `200` con `[]` en listas vacías, `404` si no existe o es de otra cooperativa, `500` genérico sin exponer stack ni `error.message`; persistencia JSON tipada y aislada en `api/data/`; secretos solo en `process.env`.
 - **Frontend (`/web`):** Redux Toolkit para estado global sin datos derivados, CSS Modules, `key` estables (nunca `key={index}`), accesibilidad (`alt`, ARIA).
 - **Flujo y Git:** una historia por rama (`feature/<issue>-<nombre>`), Conventional Commits, contrato único en `docs/openapi.yaml` revisado por Front y Back, sin `git push` desde agentes y sin mergear con CI en rojo.
 
