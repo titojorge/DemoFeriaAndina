@@ -1,0 +1,136 @@
+{
+  "cooperativas": [
+    {
+      "id": 1,
+      "nombre": "Manos de la Quebrada",
+      "localidad": "Tilcara, Jujuy"
+    },
+    {
+      "id": 2,
+      "nombre": "Tejedoras de la Puna",
+      "localidad": "Abra Pampa, Jujuy"
+    }
+  ],
+  "usuarios": [
+    {
+      "id": 1,
+      "nombre": "Rosa Vilte",
+      "email": "rosa@manosquebrada.demo",
+      "clave": "demo-cooperativa-1",
+      "rol": "cooperativa",
+      "cooperativaId": 1
+    },
+    {
+      "id": 2,
+      "nombre": "Carmen Cruz",
+      "email": "carmen@tejedoraspuna.demo",
+      "clave": "demo-cooperativa-2",
+      "rol": "cooperativa",
+      "cooperativaId": 2
+    },
+    {
+      "id": 3,
+      "nombre": "Martín Quispe",
+      "email": "martin@comprador.demo",
+      "clave": "demo-comprador-1",
+      "rol": "comprador"
+    }
+  ],
+  "productos": [
+    {
+      "id": 1,
+      "cooperativaId": 1,
+      "nombre": "Poncho de llama tejido a mano",
+      "categoria": "textil",
+      "precio": 45000,
+      "stock": 5,
+      "activo": true
+    },
+    {
+      "id": 2,
+      "cooperativaId": 1,
+      "nombre": "Quinua orgánica 1 kg",
+      "categoria": "alimentos",
+      "precio": 6500,
+      "stock": 20,
+      "activo": true
+    },
+    {
+      "id": 3,
+      "cooperativaId": 1,
+      "nombre": "Vasija de cerámica negra",
+      "categoria": "artesania",
+      "precio": 18000,
+      "stock": 0,
+      "activo": true
+    },
+    {
+      "id": 4,
+      "cooperativaId": 2,
+      "nombre": "Bufanda de lana de oveja",
+      "categoria": "textil",
+      "precio": 15000,
+      "stock": 8,
+      "activo": true
+    }
+  ],
+  "pedidos": [
+    {
+      "id": 1,
+      "cooperativaId": 1,
+      "compradorId": 3,
+      "estado": "recibido",
+      "items": [
+        {
+          "productoId": 1,
+          "nombreProducto": "Poncho de llama tejido a mano",
+          "cantidad": 1,
+          "precioUnitario": 45000
+        }
+      ],
+      "total": 45000,
+      "creadoEn": "2026-12-01T14:00:00.000Z",
+      "actualizadoEn": "2026-12-01T14:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "cooperativaId": 1,
+      "compradorId": 3,
+      "estado": "preparado",
+      "items": [
+        {
+          "productoId": 2,
+          "nombreProducto": "Quinua orgánica 1 kg",
+          "cantidad": 3,
+          "precioUnitario": 6500
+        }
+      ],
+      "total": 19500,
+      "creadoEn": "2026-11-20T16:30:00.000Z",
+      "actualizadoEn": "2026-11-21T10:15:00.000Z"
+    },
+    {
+      "id": 3,
+      "cooperativaId": 1,
+      "compradorId": 3,
+      "estado": "entregado",
+      "items": [
+        {
+          "productoId": 1,
+          "nombreProducto": "Poncho de llama tejido a mano",
+          "cantidad": 2,
+          "precioUnitario": 45000
+        },
+        {
+          "productoId": 2,
+          "nombreProducto": "Quinua orgánica 1 kg",
+          "cantidad": 2,
+          "precioUnitario": 6500
+        }
+      ],
+      "total": 103000,
+      "creadoEn": "2026-10-15T11:00:00.000Z",
+      "actualizadoEn": "2026-10-16T18:00:00.000Z"
+    }
+  ]
+}

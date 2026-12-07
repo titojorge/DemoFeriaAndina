@@ -1,0 +1,105 @@
+/**
+ * Roles admitidos en el MVP de Feria Andina (RF1).
+ */
+export type RolUsuario = 'cooperativa' | 'comprador';
+
+/**
+ * Estados permitidos para el seguimiento de un pedido (RF4).
+ */
+export type EstadoPedido = 'recibido' | 'preparado' | 'entregado';
+
+/**
+ * Cooperativa productora participante de Feria Andina.
+ */
+export interface Cooperativa {
+  id: number;
+  nombre: string;
+  localidad: string;
+}
+
+/**
+ * Registro interno de usuario persistido en el archivo JSON.
+ * Nunca debe exponerse directamente en respuestas HTTP.
+ */
+export interface UsuarioRegistro {
+  id: number;
+  nombre: string;
+  email: string;
+  clave: string;
+  rol: RolUsuario;
+  cooperativaId?: number;
+}
+
+/**
+ * Representación pública de usuario para respuestas de la API.
+ */
+export interface UsuarioPublico {
+  id: number;
+  nombre: string;
+  email: string;
+  rol: RolUsuario;
+  cooperativaId?: number;
+}
+
+/**
+ * Producto publicado por una cooperativa con control de stock (RF2).
+ */
+export interface Producto {
+  id: number;
+  cooperativaId: number;
+  nombre: string;
+  categoria: string;
+  precio: number;
+  stock: number;
+  activo: boolean;
+}
+
+/**
+ * Ítem individual dentro de un pedido (RF3).
+ */
+export interface ItemPedido {
+  productoId: number;
+  nombreProducto: string;
+  cantidad: number;
+  precioUnitario: number;
+}
+
+/**
+ * Pedido realizado por un comprador a una única cooperativa (RF3–RF5).
+ */
+export interface Pedido {
+  id: number;
+  cooperativaId: number;
+  compradorId: number;
+  estado: EstadoPedido;
+  items: ItemPedido[];
+  total: number;
+  creadoEn: string;
+  actualizadoEn: string;
+}
+
+/**
+ * Estructura raíz del archivo JSON persistido en api/data/.
+ */
+export interface BaseDatosFeria {
+  cooperativas: Cooperativa[];
+  usuarios: UsuarioRegistro[];
+  productos: Producto[];
+  pedidos: Pedido[];
+}
+
+/**
+ * Respuesta estándar de verificación de estado del servicio.
+ */
+export interface SaludRespuesta {
+  estado: 'ok';
+  servicio: string;
+  timestamp: string;
+}
+
+/**
+ * Formato estándar de error de la API según AGENTS.md.
+ */
+export interface ErrorRespuesta {
+  error: string;
+}
