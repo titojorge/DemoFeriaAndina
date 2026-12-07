@@ -46,12 +46,12 @@ function validarEstructuraBaseDatos(contenido: unknown): BaseDatosFeria {
  */
 export class RepositorioJson {
   private readonly rutaArchivo: string;
-  private readonly rutaSemilla?: string;
+  private readonly rutaSemilla: string | null;
   private colaEscritura: Promise<void> = Promise.resolve();
 
-  constructor(rutaArchivo: string, rutaSemilla?: string) {
+  constructor(rutaArchivo: string, rutaSemilla: string | null = null) {
     this.rutaArchivo = path.resolve(rutaArchivo);
-    this.rutaSemilla = rutaSemilla ? path.resolve(rutaSemilla) : undefined;
+    this.rutaSemilla = rutaSemilla ? path.resolve(rutaSemilla) : null;
   }
 
   /**
@@ -152,10 +152,11 @@ export class RepositorioJson {
 
 /**
  * Crea una instancia del repositorio JSON lista para producción o tests.
+ * Pasá `null` en `rutaSemilla` para inicializar una base vacía sin datos semilla.
  */
 export function crearRepositorioJson(
   rutaArchivo: string = RUTA_DATOS_POR_DEFECTO,
-  rutaSemilla: string | undefined = RUTA_SEMILLA_POR_DEFECTO,
+  rutaSemilla: string | null = RUTA_SEMILLA_POR_DEFECTO,
 ): RepositorioJson {
   return new RepositorioJson(rutaArchivo, rutaSemilla);
 }
