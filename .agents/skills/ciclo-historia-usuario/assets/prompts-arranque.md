@@ -6,11 +6,11 @@ Usar estos prompts al iniciar cada una de las 5 fases de una historia (`RF1`–`
 
 ## 1. Diseño · Antes del código: el contrato y los datos
 - Actualizar `docs/openapi.yaml` con los endpoints nuevos.
-- Definir las tablas y consultas SQL necesarias.
+- Definir el modelo y las operaciones de datos necesarias en `api/data/`.
 
 **Prompt de arranque:**
 ```text
-Con el brief, el AGENTS.md y docs/openapi.yaml, proponé los endpoints que faltan para <RFx>: ruta, método, parámetros, respuestas y códigos de error. Después, las tablas y consultas SQL necesarias. No escribas código todavía.
+Con el brief, el AGENTS.md y docs/openapi.yaml, proponé los endpoints que faltan para <RFx>: ruta, método, parámetros, respuestas y códigos de error. Después, el modelo y operaciones necesarias en api/data/. No escribas código todavía.
 ```
 
 **Checkpoint:** El equipo aprobó el OpenAPI en un PR.
@@ -25,7 +25,7 @@ Con el brief, el AGENTS.md y docs/openapi.yaml, proponé los endpoints que falta
 ```text
 Implementá la historia #<issue> siguiendo AGENTS.md y docs/openapi.yaml.
 Primero mostrame el plan (archivos que vas a tocar y por qué); después el código.
-Consultas parametrizadas, sin dependencias nuevas, sin any.
+Acceso a datos en api/data/ tipado y aislado, sin dependencias nuevas, sin any.
 ```
 
 **Checkpoint:** La historia cumple sus criterios de aceptación en tu máquina.

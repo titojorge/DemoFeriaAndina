@@ -44,3 +44,12 @@
 - Decisión: 🟢 aceptado
 - Por qué: Deja el backlog trazable de punta a punta entre `docs/historias-usuario.md`, `docs/plan.md`, GitHub Issues y el tablero de GitHub Projects sin duplicar tableros.
 - Cómo lo verificamos: prueba manual y review (consulta vía `gh project item-list` y `gh issue list`, verificación de milestones, campos `Status`/`Size`/`Priority` y enlaces en `docs/plan.md`).
+
+## 2026-12-07 · Setup inicial del backend (`/api`), persistencia JSON y contrato base OpenAPI (#1)
+- Quién: Darío Mamani
+- Herramienta: Antigravity
+- Prompt (resumido o link a la skill): Siguiendo `.agents/skills/ciclo-historia-usuario/SKILL.md` (Fases 1–4), adaptar la persistencia acordada a archivos JSON en `api/data/`, proponer el contrato base `docs/openapi.yaml` y el diseño de `api/` antes de codear, implementar Express + TypeScript estricto + capa JSON + manejo seguro de errores y cubrirlo con tests de Vitest y Supertest.
+- Qué propuso la IA: Contrato base `docs/openapi.yaml` con `/api/salud` y esquemas del dominio en español, adaptación de `AGENTS.md`/skill a JSON, estructura desacoplada en `api/` (`rutas`, `controladores`, `servicios`, `validaciones`, `middlewares`, `data/`), `RepositorioJson` con cola de escrituras y datos semilla (`feria.seed.json`), 39 tests con casos borde e inicialización de `README.md` y `CHANGELOG.md`.
+- Decisión: 🟡 ajustado
+- Por qué: Se aceptó la arquitectura en capas y el desacople de persistencia JSON en `api/data/` (avalado por el docente para simplificar el entorno local y CI, dejando lista una migración futura a SQL). Al correr los tests de integración, fallaron 2 pruebas porque pasar `undefined` en `crearRepositorioJson(ruta, undefined)` disparaba el valor por defecto de la semilla; se ajustó la firma para aceptar `string | null` explícito y los 39 tests pasaron.
+- Cómo lo verificamos: test (`npm test`: 39/39 en verde con Vitest y Supertest), lint (`npm run lint` sin errores ni `any`), build (`npm run build` con TypeScript estricto) y revisión de coincidencia 1:1 entre `docs/openapi.yaml` y `api/src/rutas/salud.rutas.ts`.

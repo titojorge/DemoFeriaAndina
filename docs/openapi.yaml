@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: Feria Andina API
+  version: 0.1.0
+  description: >-
+    Contrato base del MVP de Feria Andina (cooperativa Manos de la Quebrada).
+    Cada historia de usuario (RF1–RF5) incorpora sus endpoints en su propio PR
+    manteniendo los esquemas y códigos de error acordados en AGENTS.md.
+servers:
+  - url: http://localhost:3000/api
+    description: Entorno de desarrollo local
+
+tags:
+  - name: Sistema
+    description: Verificación de estado del servicio
+
+paths:
+  /salud:
+    get:
+      tags:
+        - Sistema
+      summary: Verifica que la API está operativa
+      operationId: obtenerSalud
+      responses:
+        '200':
+          description: Servicio disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaludRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+components:
+  schemas:
+    SaludRespuesta:
+      type: object
+      additionalProperties: false
+      required:
+        - estado
+        - servicio
+        - timestamp
+      properties:
+        estado:
+          type: string
+          enum: [ok]
+        servicio:
+          type: string
+          example: feria-andina-api
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorRespuesta:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: Error interno del servidor
+
+    RolUsuario:
+      type: string
+      enum:
+        - cooperativa
+        - comprador
+
+    Cooperativa:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - localidad
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+        localidad:
+          type: string
+
+    UsuarioPublico:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - nombre
+        - email
+        - rol
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+        email:
+          type: string
+          format: email
+        rol:
+          $ref: '#/components/schemas/RolUsuario'
+        cooperativaId:
+          type: integer
+          minimum: 1
+          description: Presente únicamente cuando el rol es cooperativa
+
+    Producto:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - cooperativaId
+        - nombre
+        - categoria
+        - precio
+        - stock
+        - activo
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        cooperativaId:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+        categoria:
+          type: string
+        precio:
+          type: number
+          minimum: 0
+        stock:
+          type: integer
+          minimum: 0
+        activo:
+          type: boolean
+
+    EstadoPedido:
+      type: string
+      enum:
+        - recibido
+        - preparado
+        - entregado
+
+    ItemPedido:
+      type: object
+      additionalProperties: false
+      required:
+        - productoId
+        - nombreProducto
+        - cantidad
+        - precioUnitario
+      properties:
+        productoId:
+          type: integer
+          minimum: 1
+        nombreProducto:
+          type: string
+        cantidad:
+          type: integer
+          minimum: 1
+        precioUnitario:
+          type: number
+          minimum: 0
+
+    Pedido:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - cooperativaId
+        - compradorId
+        - estado
+        - items
+        - total
+        - creadoEn
+        - actualizadoEn
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        cooperativaId:
+          type: integer
+          minimum: 1
+        compradorId:
+          type: integer
+          minimum: 1
+        estado:
+          $ref: '#/components/schemas/EstadoPedido'
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemPedido'
+        total:
+          type: number
+          minimum: 0
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time

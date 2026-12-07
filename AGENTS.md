@@ -2,7 +2,7 @@
 
 ## 1. Stack Tecnológico
 - *Frontend (/web):* React, TypeScript (modo estricto), Redux Toolkit, CSS Modules, Testing Library.
-- *Backend (/api):* Node.js, Express, TypeScript (modo estricto), PostgreSQL / SQL (capa de datos en api/data/).
+- *Backend (/api):* Node.js, Express, TypeScript (modo estricto), persistencia en archivos JSON tipados (capa de datos desacoplada en api/data/).
 - *Testing:* Vitest y Supertest.
 
 ## 2. Comandos Habituales
@@ -25,7 +25,7 @@
   - Recurso inexistente: 404.
   - Error interno (500): devolver un mensaje genérico al cliente y registrar el detalle en el log; nunca exponer stack ni error.message.
 - *Seguridad y acceso:*
-  - Usar siempre consultas SQL parametrizadas y seleccionar únicamente las columnas que consume el frontend.
+  - Acceder y modificar datos únicamente a través de la capa tipada en `api/data/`, devolviendo solo los campos que consume el frontend y asegurando aislamiento estricto por `cooperativaId`.
   - Leer secretos y configuraciones exclusivamente desde variables de entorno (process.env).
 
 ## 5. Reglas del Frontend (/web)
@@ -45,7 +45,7 @@
 
 ## 7. Prohibiciones (No hacer)
 - *No* usar any, key={index}, ni dejar props o respuestas HTTP sin tipar.
-- *No* concatenar valores recibidos por HTTP dentro de consultas SQL.
+- *No* acceder a archivos de datos sin pasar por `api/data/` ni omitir la validación de pertenencia por `cooperativaId`.
 - *No* cambiar contratos públicos de la API para forzar que pase un test.
 - *No* agregar dependencias nuevas sin avisar, justificarlo y acordarlo previamente.
 - *No* leer ni modificar archivos .env, ni hardcodear secretos en el código.

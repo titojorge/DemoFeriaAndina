@@ -1,5 +1,11 @@
 .env
+api/.env
+web/.env
 node_modules
 ./web/node_modules/
 ./api/node_modules/
+api/dist/
+web/dist/
+api/coverage/
+api/data/feria.json
 ./docs/Requerimientos-funcionales.docx

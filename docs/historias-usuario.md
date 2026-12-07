@@ -68,7 +68,7 @@ Como cooperativa, quiero consultar un panel con mis ventas agrupadas por product
 
 **Criterios de aceptación:**
 - El panel muestra únicamente las ventas de la cooperativa autenticada agrupadas por producto y por mes; si no tiene ventas, la API responde `200` con `[]` y la interfaz informa el estado vacío.
-- La consulta de agregación utiliza SQL parametrizado y devuelve solo las columnas consumidas por el frontend, sin exponer datos de otras cooperativas.
+- La consulta de agregación opera sobre la capa tipada en `api/data/` filtrando por la cooperativa autenticada y devuelve solo los campos consumidos por el frontend, sin exponer datos de otras cooperativas.
 - La vista del panel es responsiva y usable desde un teléfono celular sin perder legibilidad ni requerir desplazamiento horizontal.
 
 **Estimación:** `M`
