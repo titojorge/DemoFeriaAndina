@@ -10,12 +10,14 @@
 5. *(Pendiente)*
 
 ## 2. Comandos del proyecto (scripts de `npm`)
-Definidos en [AGENTS.md](../AGENTS.md):
-- `npm install` — instalar dependencias.
-- `npm test` — ejecutar pruebas (Vitest y Supertest).
-- `npm run lint` — revisar estilo y linter.
+Definidos en [AGENTS.md](../AGENTS.md) y operativos en `api/package.json`:
+- `cd api && npm install` — instalar dependencias del backend.
+- `cd api && npm run dev` — levantar la API en desarrollo (`http://localhost:3000`).
+- `cd api && npm test` — ejecutar pruebas unitarias y de integración (Vitest y Supertest).
+- `cd api && npm run lint` — revisar estilo y reglas estrictas de TypeScript (ESLint).
+- `cd api && npm run build` — compilar TypeScript en modo estricto (`api/dist/`).
 
-*(Actualizar con scripts específicos de `api/` y `web/` ni bien se cree el código base en Sprint 1).*
+*(Completar con scripts de `web/` y raíz ni bien se integre el frontend en `#1`).*
 
 ## 3. Reglas clave de `AGENTS.md`
 - **Dominio en español:** variables, funciones, rutas y entidades (`producto`, `pedido`, `cooperativa`).
@@ -27,7 +29,7 @@ Definidos en [AGENTS.md](../AGENTS.md):
 ## 4. Errores típicos de la IA en este proyecto y cómo detectarlos
 | Error típico detectado | Cómo detectarlo antes de mergear |
 |---|---|
-| *(Registrar errores reales encontrados en review/tests durante el proyecto)* | *(Test, regla de lint o chequeo de review que lo atrapó)* |
+| Parámetro con valor por defecto en TS (`param = DEFAULT`) que ignora un `undefined` pasado explícitamente | Test unitario del caso borde (base vacía sin semilla) en `api/tests/repositorioJson.test.ts` |
 
 ## 5. Cuándo no conviene usar la IA
 - *(Registrar casos reales del equipo donde hacerlo manual resultó más rápido o confiable que iterar con la IA).*

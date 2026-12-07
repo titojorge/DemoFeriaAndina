@@ -11,4 +11,5 @@
 
 | Tarea | Estimado sin IA | Real con IA | Errores encontrados | Retrabajo | ¿Valió la pena? |
 |---|---|---|---|---|---|
+| Setup inicial `/api`, capa JSON y tests base (`#1`) | 3 h | 45 min | 1 (parámetro opcional con `undefined` activaba semilla por defecto en `crearRepositorioJson`) | 1 ajuste | Sí |
 | *(Completar al cerrar cada tarea relevante)* | — | — | — | — | — |
