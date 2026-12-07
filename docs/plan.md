@@ -9,7 +9,7 @@
 |---|---|
 | Tech lead | Arquitectura, revisión final de PRs y desempates técnicos |
 | Front | Pantallas en React + TypeScript + Redux |
-| Back | Endpoints con Express y consultas SQL |
+| Back | Endpoints con Express y persistencia JSON (`api/data/`) |
 | QA | Casos borde, tests de integración y prueba del recorrido completo |
 | DevOps | Pipeline, README y que `main` esté siempre en verde |
 | Bitácora | Que se registren las decisiones y el impacto de la IA |
@@ -19,7 +19,7 @@
 |---|---|---|
 | Todos | Tech lead | Pendiente |
 | Jorge Zoto, Lucas Ramos | Front | Pendiente |
-| Darío Mamani, Jorge Zoto | Back | Pendiente |
+| Darío Mamani, Jorge Zoto | Back | Antigravity (Darío) / Pendiente (Jorge) |
 | Fabián Choque | DevOps | Pendiente |
 | Todos | QA | Pendiente |
 | Todos | Bitácora | Pendiente |
