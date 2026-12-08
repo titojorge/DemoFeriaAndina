@@ -1,0 +1,115 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import productosReducer from '../features/productos/productosSlice';
+import * as productosApi from '../features/productos/servicios/productosApi';
+import sesionReducer, { type SesionState } from '../features/sesion/sesionSlice';
+import { InicioPagina } from './InicioPagina';
+
+vi.mock('../features/productos/servicios/productosApi', () => ({
+  listarProductosApi: vi.fn(),
+  crearProductoApi: vi.fn(),
+  actualizarProductoApi: vi.fn(),
+  darDeBajaProductoApi: vi.fn(),
+}));
+
+function renderizarInicio(sesion: SesionState) {
+  const store = configureStore({
+    reducer: { sesion: sesionReducer, productos: productosReducer },
+    preloadedState: { sesion },
+  });
+
+  return render(
+    <Provider store={store}>
+      <InicioPagina />
+    </Provider>,
+  );
+}
+
+describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('para cooperativa muestra formulario ABM, edita y da de baja productos', async () => {
+    const user = userEvent.setup();
+    vi.mocked(productosApi.listarProductosApi).mockResolvedValueOnce([
+      {
+        id: 1,
+        cooperativaId: 1,
+        nombre: 'Vasija de cerámica',
+        categoria: 'artesania',
+        precio: 18000,
+        stock: 0,
+        activo: true,
+      },
+    ]);
+    vi.mocked(productosApi.darDeBajaProductoApi).mockResolvedValueOnce({
+      id: 1,
+      cooperativaId: 1,
+      nombre: 'Vasija de cerámica',
+      categoria: 'artesania',
+      precio: 18000,
+      stock: 0,
+      activo: false,
+    });
+
+    renderizarInicio({
+      usuario: {
+        id: 1,
+        nombre: 'Rosa Vilte',
+        email: 'rosa@manosquebrada.demo',
+        rol: 'cooperativa',
+        cooperativaId: 1,
+      },
+      estado: 'autenticado',
+      mensajeError: null,
+      sesionVerificada: true,
+    });
+
+    expect(await screen.findByText('Vasija de cerámica')).toBeInTheDocument();
+    expect(screen.getByText('Sin stock')).toBeInTheDocument();
+    expect(productosApi.listarProductosApi).toHaveBeenCalledWith(1);
+    expect(screen.getByRole('heading', { name: 'Agregar producto' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Dar de baja Vasija de cerámica' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('No hay productos disponibles.')).toBeInTheDocument();
+    });
+  });
+
+  it('para comprador muestra el catálogo en solo lectura sin botones ABM', async () => {
+    vi.mocked(productosApi.listarProductosApi).mockResolvedValueOnce([
+      {
+        id: 2,
+        cooperativaId: 1,
+        nombre: 'Quinua orgánica 1 kg',
+        categoria: 'alimentos',
+        precio: 6500,
+        stock: 20,
+        activo: true,
+      },
+    ]);
+
+    renderizarInicio({
+      usuario: {
+        id: 3,
+        nombre: 'Martín Quispe',
+        email: 'martin@comprador.demo',
+        rol: 'comprador',
+      },
+      estado: 'autenticado',
+      mensajeError: null,
+      sesionVerificada: true,
+    });
+
+    expect(await screen.findByText('Quinua orgánica 1 kg')).toBeInTheDocument();
+    expect(productosApi.listarProductosApi).toHaveBeenCalledWith(undefined);
+    expect(screen.queryByRole('button', { name: 'Crear producto' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Editar/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Dar de baja/i })).not.toBeInTheDocument();
+  });
+});

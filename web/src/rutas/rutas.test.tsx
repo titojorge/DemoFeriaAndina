@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import productosReducer from '../features/productos/productosSlice';
 import sesionReducer, { type SesionState } from '../features/sesion/sesionSlice';
 
 vi.mock('../features/sesion/servicios/sesionApi', () => ({
@@ -12,9 +13,16 @@ vi.mock('../features/sesion/servicios/sesionApi', () => ({
   cerrarSesionApi: vi.fn(),
 }));
 
+vi.mock('../features/productos/servicios/productosApi', () => ({
+  listarProductosApi: vi.fn(() => Promise.resolve([])),
+  crearProductoApi: vi.fn(),
+  actualizarProductoApi: vi.fn(),
+  darDeBajaProductoApi: vi.fn(),
+}));
+
 function crearStoreSesion(sesion: SesionState) {
   return configureStore({
-    reducer: { sesion: sesionReducer },
+    reducer: { sesion: sesionReducer, productos: productosReducer },
     preloadedState: { sesion },
   });
 }

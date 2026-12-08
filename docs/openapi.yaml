@@ -15,6 +15,8 @@ tags:
     description: Verificación de estado del servicio
   - name: Sesion
     description: Inicio, cierre y consulta de sesión
+  - name: Productos
+    description: Catálogo público y ABM de productos con stock por cooperativa (RF2)
 
 paths:
   /salud:
@@ -117,6 +119,203 @@ paths:
                 $ref: '#/components/schemas/SesionRespuesta'
         '401':
           description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+  /productos:
+    get:
+      tags:
+        - Productos
+      summary: Lista productos activos del catálogo
+      description: >-
+        Devuelve los productos activos del catálogo (200 con [] si no existen).
+        Permite filtrar opcionalmente por cooperativaId.
+      operationId: listarProductos
+      parameters:
+        - name: cooperativaId
+          in: query
+          required: false
+          description: Identificador de cooperativa para filtrar el catálogo
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Lista de productos activos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Producto'
+        '400':
+          description: Parámetro de filtro inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+    post:
+      tags:
+        - Productos
+      summary: Da de alta un nuevo producto en la cooperativa autenticada
+      operationId: crearProducto
+      security:
+        - cookieSesion: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoEntrada'
+      responses:
+        '201':
+          description: Producto creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        '400':
+          description: Datos inválidos o campos no permitidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '403':
+          description: Rol sin permisos para administrar productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+  /productos/{id}:
+    put:
+      tags:
+        - Productos
+      summary: Actualiza un producto activo de la cooperativa autenticada
+      operationId: actualizarProducto
+      security:
+        - cookieSesion: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador numérico del producto
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoEntrada'
+      responses:
+        '200':
+          description: Producto actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        '400':
+          description: Parámetro de ruta o cuerpo inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '403':
+          description: Rol sin permisos para administrar productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '404':
+          description: Producto inexistente, dado de baja o perteneciente a otra cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+    delete:
+      tags:
+        - Productos
+      summary: Da de baja lógica un producto activo de la cooperativa autenticada
+      operationId: darDeBajaProducto
+      security:
+        - cookieSesion: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador numérico del producto
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Producto dado de baja lógica (activo = false)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        '400':
+          description: Identificador de producto inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '403':
+          description: Rol sin permisos para administrar productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '404':
+          description: Producto inexistente, ya dado de baja o perteneciente a otra cooperativa
           content:
             application/json:
               schema:
@@ -273,6 +472,30 @@ components:
           minimum: 0
         activo:
           type: boolean
+
+    ProductoEntrada:
+      type: object
+      additionalProperties: false
+      required:
+        - nombre
+        - categoria
+        - precio
+        - stock
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+        categoria:
+          type: string
+          minLength: 1
+          maxLength: 60
+        precio:
+          type: number
+          minimum: 0
+        stock:
+          type: integer
+          minimum: 0
 
     EstadoPedido:
       type: string

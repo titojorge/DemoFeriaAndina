@@ -4,6 +4,15 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 
 ## [Unreleased]
 
+### Added
+- Contrato OpenAPI de productos RF2 en `docs/openapi.yaml` (`GET /api/productos`, `POST /api/productos`, `PUT /api/productos/{id}`, `DELETE /api/productos/{id}` y esquema `ProductoEntrada`) (#3).
+- Capa de datos JSON tipada en `api/data/productos.datos.ts` y endpoints de catálogo y ABM de productos en `api/` con validación en la puerta, middleware de rol `cooperativa` y aislamiento estricto por `cooperativaId` (#3).
+- Estado Redux (`productosSlice`) y componentes accesibles con CSS Modules (`ProductoFormulario`, `CatalogoProductos`, integración en `InicioPagina`) en `web/` para gestión ABM por cooperativa y catálogo en solo lectura para comprador (#3).
+- Pruebas unitarias y de integración con casos límite en `api/tests/productos.validacion.test.ts`, `api/tests/productos.test.ts` y `web/` (#3).
+
+### Changed
+- `README.md` y `docs/bitacora.md` actualizados con los endpoints, flujos web y decisiones de RF2 (#3).
+
 ## [0.2.0] - 2026-12-08
 
 ### Added
