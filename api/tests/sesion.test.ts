@@ -156,7 +156,7 @@ describe('RF1 · Sesión (login simple por roles)', () => {
     const respuestas = await Promise.all([
       request(app).post('/api/sesion/iniciar').send([]),
       request(app).post('/api/sesion/iniciar').send('texto'),
-      request(app).post('/api/sesion/iniciar').send(null),
+      request(app).post('/api/sesion/iniciar').set('Content-Type', 'application/json').send('null'),
     ]);
 
     for (const respuesta of respuestas) {
