@@ -1,0 +1,36 @@
+.contenedor {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.panel {
+  width: 100%;
+  max-width: 520px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.titulo {
+  margin-top: 0;
+  color: var(--color-primario);
+}
+
+.enlace {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  background: var(--color-primario);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.enlace:hover {
+  background: var(--color-primario-oscuro);
+}

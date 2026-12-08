@@ -103,3 +103,34 @@ export interface SaludRespuesta {
 export interface ErrorRespuesta {
   error: string;
 }
+
+/**
+ * Solicitud de inicio de sesión (RF1).
+ */
+export interface LoginSolicitud {
+  email: string;
+  clave: string;
+}
+
+/**
+ * Respuesta de sesión con identidad pública del usuario (RF1).
+ */
+export interface SesionRespuesta {
+  usuario: UsuarioPublico;
+}
+
+/**
+ * Respuesta de cierre de sesión (RF1).
+ */
+export interface CierreSesionRespuesta {
+  sesionCerrada: true;
+}
+
+/**
+ * Payload mínimo del JWT de sesión (RF1). No incluye datos sensibles.
+ */
+export interface SesionJwtPayload {
+  id: number;
+  rol: RolUsuario;
+  cooperativaId?: number;
+}

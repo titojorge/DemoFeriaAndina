@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import {
@@ -9,10 +10,13 @@ import {
   rutaNoEncontrada,
 } from './middlewares/manejadorErrores.js';
 import { crearRutasSalud } from './rutas/salud.rutas.js';
+import { crearRutasSesion } from './rutas/sesion.rutas.js';
 
 export interface OpcionesApp {
   origenCors?: string;
   repositorio?: RepositorioJson;
+  jwtSecreto?: string;
+  entorno?: string;
 }
 
 /**
@@ -23,13 +27,19 @@ export function crearApp(opciones: OpcionesApp = {}): Express {
   const app = express();
   const origenCors = opciones.origenCors ?? 'http://localhost:5173';
   const repositorio = opciones.repositorio ?? crearRepositorioJson();
+  const jwtSecreto = opciones.jwtSecreto ?? process.env.JWT_SECRETO ?? '';
+  const entorno = opciones.entorno ?? process.env.NODE_ENV ?? 'development';
 
   app.locals.repositorio = repositorio;
+  app.locals.jwtSecreto = jwtSecreto;
+  app.locals.entorno = entorno;
 
-  app.use(cors({ origin: origenCors }));
+  app.use(cors({ origin: origenCors, credentials: true }));
   app.use(express.json());
+  app.use(cookieParser());
 
   app.use('/api', crearRutasSalud());
+  app.use('/api', crearRutasSesion({ repositorio, jwtSecreto, entorno }));
 
   app.use(rutaNoEncontrada);
   app.use(manejadorErrores);

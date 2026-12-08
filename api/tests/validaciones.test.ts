@@ -8,12 +8,18 @@ import {
 
 describe('Validaciones comunes y entorno', () => {
   const portOriginal = process.env.PORT;
+  const jwtSecretoOriginal = process.env.JWT_SECRETO;
 
   afterEach(() => {
     if (portOriginal === undefined) {
       delete process.env.PORT;
     } else {
       process.env.PORT = portOriginal;
+    }
+    if (jwtSecretoOriginal === undefined) {
+      delete process.env.JWT_SECRETO;
+    } else {
+      process.env.JWT_SECRETO = jwtSecretoOriginal;
     }
   });
 
@@ -57,9 +63,23 @@ describe('Validaciones comunes y entorno', () => {
 
   it('usa puerto 3000 por defecto cuando PORT no está definido', () => {
     delete process.env.PORT;
+    process.env.JWT_SECRETO = 'secreto-de-prueba';
     const config = obtenerConfiguracionEntorno();
     expect(config.puerto).toBe(3000);
   });
+
+  it.each([undefined, '', '   '])(
+    'rechaza JWT_SECRETO ausente o vacío (%s)',
+    (jwtSecreto) => {
+      if (jwtSecreto === undefined) {
+        delete process.env.JWT_SECRETO;
+      } else {
+        process.env.JWT_SECRETO = jwtSecreto;
+      }
+
+      expect(() => obtenerConfiguracionEntorno()).toThrow('JWT_SECRETO');
+    },
+  );
 
   it.each(['0', '-5', 'abc', '70000'])(
     'rechaza PORT inválido (%s)',

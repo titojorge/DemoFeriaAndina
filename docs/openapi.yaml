@@ -13,6 +13,8 @@ servers:
 tags:
   - name: Sistema
     description: Verificación de estado del servicio
+  - name: Sesion
+    description: Inicio, cierre y consulta de sesión
 
 paths:
   /salud:
@@ -35,7 +37,104 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorRespuesta'
 
+  /sesion/iniciar:
+    post:
+      tags:
+        - Sesion
+      summary: Inicia sesión
+      description: >-
+        Autentica con email y clave. Si son válidas, crea una cookie de sesión
+        httpOnly (JWT, 1h) y devuelve la identidad pública del usuario. El rol
+        (cooperativa o comprador) se obtiene del registro del usuario.
+      operationId: iniciarSesion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginSolicitud'
+      responses:
+        '200':
+          description: Sesión iniciada correctamente
+          headers:
+            Set-Cookie:
+              description: Cookie `sesion` httpOnly (JWT, 1h, SameSite=Lax).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SesionRespuesta'
+        '400':
+          description: >-
+            Credenciales inválidas (parámetros faltantes, inválidos o no
+            coincidentes; respuesta genérica sin dar pistas).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+  /sesion/cerrar:
+    post:
+      tags:
+        - Sesion
+      summary: Cierra la sesión actual
+      operationId: cerrarSesion
+      responses:
+        '200':
+          description: Sesión cerrada (idempotente)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CierreSesionRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+  /sesion/actual:
+    get:
+      tags:
+        - Sesion
+      summary: Obtiene la sesión actual
+      operationId: obtenerSesionActual
+      security:
+        - cookieSesion: []
+      responses:
+        '200':
+          description: Sesión vigente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SesionRespuesta'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
 components:
+  securitySchemes:
+    cookieSesion:
+      type: apiKey
+      in: cookie
+      name: sesion
+
   schemas:
     SaludRespuesta:
       type: object
@@ -110,6 +209,39 @@ components:
           type: integer
           minimum: 1
           description: Presente únicamente cuando el rol es cooperativa
+
+    LoginSolicitud:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - clave
+      properties:
+        email:
+          type: string
+          format: email
+        clave:
+          type: string
+          minLength: 1
+
+    SesionRespuesta:
+      type: object
+      additionalProperties: false
+      required:
+        - usuario
+      properties:
+        usuario:
+          $ref: '#/components/schemas/UsuarioPublico'
+
+    CierreSesionRespuesta:
+      type: object
+      additionalProperties: false
+      required:
+        - sesionCerrada
+      properties:
+        sesionCerrada:
+          type: boolean
+          enum: [true]
 
     Producto:
       type: object

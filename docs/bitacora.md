@@ -53,3 +53,21 @@
 - Decisión: 🟡 ajustado
 - Por qué: Se aceptó la arquitectura en capas y el desacople de persistencia JSON en `api/data/` (avalado por el docente para simplificar el entorno local y CI, dejando lista una migración futura a SQL). Al correr los tests de integración, fallaron 2 pruebas porque pasar `undefined` en `crearRepositorioJson(ruta, undefined)` disparaba el valor por defecto de la semilla; se ajustó la firma para aceptar `string | null` explícito y los 39 tests pasaron.
 - Cómo lo verificamos: test (`npm test`: 39/39 en verde con Vitest y Supertest), lint (`npm run lint` sin errores ni `any`), build (`npm run build` con TypeScript estricto) y revisión de coincidencia 1:1 entre `docs/openapi.yaml` y `api/src/rutas/salud.rutas.ts`.
+
+## 2026-12-08 · RF1 login simple por rol (sesión JWT + cookie) y web mínima (#2)
+- Quién: Lucas Ramos
+- Herramienta: OpenCode (agente de código)
+- Prompt (resumido o link a la skill): `.agents/skills/ciclo-historia-usuario/SKILL.md` — Fases 1-4 para RF1 (#2), con decisiones de diseño confirmadas por el usuario.
+- Qué propuso la IA: Contrato OpenAPI para sesión (`/api/sesion/iniciar|cerrar|actual`), login con `email+clave` y respuesta 400 genérica `Credenciales inválidas`, sesión por JWT en cookie `sesion` httpOnly (1h, SameSite=Lax), verificación con `/sesion/actual` (401 sin sesión), bcryptjs para hashes en seed, frontend React+Redux con login funcional mínimo y router (`/iniciar-sesion`, `/`, 404).
+- Decisión: 🟡 ajustado
+- Por qué: Se aceptó la propuesta base y se fijaron decisiones explícitas: email normalizado (`trim`+lowercase), clave comparada tal cual (sin recorte; vacía/espacios rechazada), `/sesion/cerrar` idempotente aun con token inválido/expirado, cobertura de bordes P0/P1 y evidencia de gate de tests (regresión controlada: se forzó bypass de comparación y falló el test; se revirtió y pasó).
+- Cómo lo verificamos: test/lint (`api`: `npm run lint` y `npm test` — 65 tests; `web`: `npm run lint`, `npm test` — 9 tests, `npm run build`), revisión OpenAPI↔rutas reales sin diferencias para RF1 y prueba manual local pendiente/indicada en README.
+
+## 2026-12-08 · Carga local de `JWT_SECRETO` desde `.env` (#2)
+- Quién: Lucas Ramos
+- Herramienta: Copilot SDK en VS Code
+- Prompt (resumido o link a la skill): Resolver el error de inicio por `JWT_SECRETO` ausente y permitir que los scripts de API carguen la configuración local sin agregar dependencias.
+- Qué propuso la IA: Usar `--env-file=.env` nativo de Node 22 en los scripts `dev` y `start`, dejar `JWT_SECRETO` vacío en `.env.example` para que cada desarrollador configure su propio valor, y documentar cómo generarlo.
+- Decisión: 🟢 aceptado
+- Por qué: Node 22 ya carga archivos de entorno de forma nativa; así se evita una dependencia adicional y no se comparte una clave JWT entre desarrolladores.
+- Cómo lo verificamos: carga de `JWT_SECRETO` con `node --env-file` desde un archivo temporal; `npm test` (68/68), `npm run lint` y `npm run build` en verde en `api/`.
