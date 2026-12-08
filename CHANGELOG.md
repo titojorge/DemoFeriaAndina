@@ -4,12 +4,9 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
-- Contrato base OpenAPI 3.1.0 en `docs/openapi.yaml` con endpoint `/api/salud` y esquemas de dominio (`Cooperativa`, `UsuarioPublico`, `Producto`, `Pedido`) (#1).
-- Estructura inicial del backend en `api/` con Express, TypeScript en modo estricto, ESLint, Vitest y Supertest (#1).
-- Capa de persistencia JSON tipada y serializada en `api/data/repositorioJson.ts` junto con datos semilla de prueba en `api/data/feria.seed.json` (#1).
-- Suite inicial de 39 pruebas unitarias y de integración (salud, manejo seguro de errores 400/404/500, persistencia JSON y validaciones) (#1).
-- Documentación inicial en `README.md` y `CHANGELOG.md` (#1).
 - Contrato OpenAPI de sesión RF1 en `docs/openapi.yaml` (`POST /api/sesion/iniciar`, `POST /api/sesion/cerrar`, `GET /api/sesion/actual`, cookie `sesion`) (#2).
 - Endpoints de sesión en `api/` con validación en la puerta, JWT (`JWT_SECRETO`, 1h) en cookie httpOnly (`SameSite=Lax`) y contraseñas hasheadas con bcryptjs (#2).
 - Scaffold de frontend en `web/` (React + TypeScript + Redux Toolkit + CSS Modules) con login funcional mínimo e hidratación de sesión por cookie (#2).
@@ -18,11 +15,24 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 - Cobertura en validaciones de configuración para rechazar `JWT_SECRETO` ausente o vacío (#2).
 
 ### Changed
-- Actualización de `AGENTS.md`, `docs/historias-usuario.md`, `docs/cheatsheet.md` y `.agents/skills/ciclo-historia-usuario/` para reflejar la decisión del equipo de usar archivos JSON en `api/data/` para el MVP (#1).
 - `api/data/feria.seed.json` ahora almacena hashes bcrypt de las claves demo; las claves en texto plano quedan documentadas en `README.md` para pruebas (#2).
 - `README.md` actualizado con setup de API/web, variables de entorno (`JWT_SECRETO`, `VITE_API_URL`), datos de prueba y rutas web (#2).
 - Scripts de `api/` (`dev`, `start`) cargan `api/.env` con `--env-file` de Node 22; `api/.env.example` deja `JWT_SECRETO` vacío y `README.md` documenta cómo generarlo por desarrollador (#2).
 
 ### Fixed
-- `crearRepositorioJson` ahora acepta `null` explícitamente como `rutaSemilla` para permitir bases vacías aisladas en tests sin caer en la semilla por defecto (#1).
 - `api/tests/sesion.test.ts`: envío de body JSON `null` compatible con Supertest/TypeScript estricto, corrigiendo el fallo de `npm run build` en `api/` (#2).
+
+## [0.1.0] - 2026-12-07
+
+### Added
+- Contrato base OpenAPI 3.1.0 en `docs/openapi.yaml` con endpoint `/api/salud` y esquemas de dominio (`Cooperativa`, `UsuarioPublico`, `Producto`, `Pedido`) (#1).
+- Estructura inicial del backend en `api/` con Express, TypeScript en modo estricto, ESLint, Vitest y Supertest (#1).
+- Capa de persistencia JSON tipada y serializada en `api/data/repositorioJson.ts` junto con datos semilla de prueba en `api/data/feria.seed.json` (#1).
+- Suite inicial de 39 pruebas unitarias y de integración (salud, manejo seguro de errores 400/404/500, persistencia JSON y validaciones) (#1).
+- Documentación inicial en `README.md` y `CHANGELOG.md` (#1).
+
+### Changed
+- Actualización de `AGENTS.md`, `docs/historias-usuario.md`, `docs/cheatsheet.md` y `.agents/skills/ciclo-historia-usuario/` para reflejar la decisión del equipo de usar archivos JSON en `api/data/` para el MVP (#1).
+
+### Fixed
+- `crearRepositorioJson` ahora acepta `null` explícitamente como `rutaSemilla` para permitir bases vacías aisladas en tests sin caer en la semilla por defecto (#1).
