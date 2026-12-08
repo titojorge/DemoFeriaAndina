@@ -62,3 +62,12 @@
 - Decisión: 🟡 ajustado
 - Por qué: Se aceptó la propuesta base y se fijaron decisiones explícitas: email normalizado (`trim`+lowercase), clave comparada tal cual (sin recorte; vacía/espacios rechazada), `/sesion/cerrar` idempotente aun con token inválido/expirado, cobertura de bordes P0/P1 y evidencia de gate de tests (regresión controlada: se forzó bypass de comparación y falló el test; se revirtió y pasó).
 - Cómo lo verificamos: test/lint (`api`: `npm run lint` y `npm test` — 65 tests; `web`: `npm run lint`, `npm test` — 9 tests, `npm run build`), revisión OpenAPI↔rutas reales sin diferencias para RF1 y prueba manual local pendiente/indicada en README.
+
+## 2026-12-08 · Carga local de `JWT_SECRETO` desde `.env` (#2)
+- Quién: Lucas Ramos
+- Herramienta: Copilot SDK en VS Code
+- Prompt (resumido o link a la skill): Resolver el error de inicio por `JWT_SECRETO` ausente y permitir que los scripts de API carguen la configuración local sin agregar dependencias.
+- Qué propuso la IA: Usar `--env-file=.env` nativo de Node 22 en los scripts `dev` y `start`, dejar `JWT_SECRETO` vacío en `.env.example` para que cada desarrollador configure su propio valor, y documentar cómo generarlo.
+- Decisión: 🟢 aceptado
+- Por qué: Node 22 ya carga archivos de entorno de forma nativa; así se evita una dependencia adicional y no se comparte una clave JWT entre desarrolladores.
+- Cómo lo verificamos: carga de `JWT_SECRETO` con `node --env-file` desde un archivo temporal; `npm test` (68/68), `npm run lint` y `npm run build` en verde en `api/`.

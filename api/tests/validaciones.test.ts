@@ -68,6 +68,19 @@ describe('Validaciones comunes y entorno', () => {
     expect(config.puerto).toBe(3000);
   });
 
+  it.each([undefined, '', '   '])(
+    'rechaza JWT_SECRETO ausente o vacío (%s)',
+    (jwtSecreto) => {
+      if (jwtSecreto === undefined) {
+        delete process.env.JWT_SECRETO;
+      } else {
+        process.env.JWT_SECRETO = jwtSecreto;
+      }
+
+      expect(() => obtenerConfiguracionEntorno()).toThrow('JWT_SECRETO');
+    },
+  );
+
   it.each(['0', '-5', 'abc', '70000'])(
     'rechaza PORT inválido (%s)',
     (puertoInvalido) => {

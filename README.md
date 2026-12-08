@@ -35,7 +35,11 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
    ```bash
    cp .env.example .env
    ```
-   Variables relevantes: `PORT` (defecto `3000`), `CORS_ORIGIN` (defecto `http://localhost:5173`), `DATA_FILE` (defecto `./data/feria.json`) y **`JWT_SECRETO` (obligatoria)** para firmar la cookie de sesión (JWT, 1h). No commitear secretos reales. Al iniciar, si `api/data/feria.json` no existe, se genera automáticamente desde `api/data/feria.seed.json`.
+   En PowerShell también podés usar `Copy-Item .env.example .env`. Generá un secreto local:
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+   ```
+   Copiá el resultado en `JWT_SECRETO` dentro de `.env`. Cada desarrollador debe usar su propio valor; no lo compartas ni lo commitees. Los scripts `dev` y `start` cargan `api/.env` con la opción nativa `--env-file` de Node 22. Variables relevantes: `PORT` (defecto `3000`), `CORS_ORIGIN` (defecto `http://localhost:5173`), `DATA_FILE` (defecto `./data/feria.json`) y **`JWT_SECRETO` (obligatoria)** para firmar la cookie de sesión (JWT, 1h). Al iniciar, si `api/data/feria.json` no existe, se genera automáticamente desde `api/data/feria.seed.json`.
 4. Iniciar el servidor en modo desarrollo:
    ```bash
    npm run dev
@@ -46,9 +50,9 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 ## Comandos disponibles en `/api`
 | Comando | Descripción |
 |---|---|
-| `npm run dev` | Levanta la API en modo desarrollo con recarga automática (`tsx watch`) |
+| `npm run dev` | Levanta la API en modo desarrollo con recarga automática y carga `api/.env` |
 | `npm run build` | Compila TypeScript en modo estricto hacia `api/dist/` |
-| `npm start` | Ejecuta el servidor compilado (`node dist/src/server.js`) |
+| `npm start` | Ejecuta el servidor compilado y carga `api/.env` |
 | `npm test` | Corre toda la suite de tests unitarios y de integración (Vitest + Supertest) |
 | `npm run lint` | Verifica estilo y reglas estrictas (ESLint, prohibido `any`) |
 

@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "node --env-file=.env --import tsx --watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/src/server.js",
+    "start": "node --env-file=.env dist/src/server.js",
     "test": "vitest run",
     "lint": "eslint ."
   },
