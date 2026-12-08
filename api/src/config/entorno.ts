@@ -8,6 +8,7 @@ export interface ConfiguracionEntorno {
   origenCors: string;
   rutaDatos: string;
   entorno: string;
+  jwtSecreto: string;
 }
 
 const PUERTO_POR_DEFECTO = 3000;
@@ -24,10 +25,16 @@ export function obtenerConfiguracionEntorno(): ConfiguracionEntorno {
     throw new Error('La variable de entorno PORT debe ser un entero válido entre 1 y 65535');
   }
 
+  const jwtSecreto = process.env.JWT_SECRETO;
+  if (!jwtSecreto || jwtSecreto.trim().length === 0) {
+    throw new Error('La variable de entorno JWT_SECRETO es obligatoria');
+  }
+
   return {
     puerto,
     origenCors: process.env.CORS_ORIGIN ?? ORIGEN_CORS_POR_DEFECTO,
     rutaDatos: process.env.DATA_FILE ?? RUTA_DATOS_POR_DEFECTO,
     entorno: process.env.NODE_ENV ?? 'development',
+    jwtSecreto,
   };
 }

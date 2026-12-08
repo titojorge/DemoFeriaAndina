@@ -1,0 +1,40 @@
+.contenedor {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.panel {
+  width: 100%;
+  max-width: 520px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(47, 42, 31, 0.08);
+}
+
+.titulo {
+  margin-top: 0;
+  color: var(--color-primario);
+}
+
+.error {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.boton {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primario);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: var(--color-primario-oscuro);
+}

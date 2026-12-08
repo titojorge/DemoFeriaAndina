@@ -39,12 +39,12 @@ export function rutaNoEncontrada(
 /**
  * Middleware centralizado de errores.
  * - Errores de dominio (ErrorHttp): devuelve su código 4xx y mensaje controlado.
- * - JSON mal formado: devuelve 400.
+ * - JSON mal formado: devuelve 400 (genérico en login para no dar pistas).
  * - Errores inesperados: registra el detalle internamente y devuelve 500 genérico sin filtrar stack ni error.message.
  */
 export function manejadorErrores(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response<ErrorRespuesta>,
   _next: NextFunction,
 ): void {
@@ -54,7 +54,11 @@ export function manejadorErrores(
   }
 
   if (esErrorJsonInvalido(err)) {
-    res.status(400).json({ error: 'El cuerpo JSON de la solicitud es inválido' });
+    const mensaje =
+      req.path === '/api/sesion/iniciar'
+        ? 'Credenciales inválidas'
+        : 'El cuerpo JSON de la solicitud es inválido';
+    res.status(400).json({ error: mensaje });
     return;
   }
 

@@ -10,9 +10,16 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 - Capa de persistencia JSON tipada y serializada en `api/data/repositorioJson.ts` junto con datos semilla de prueba en `api/data/feria.seed.json` (#1).
 - Suite inicial de 39 pruebas unitarias y de integración (salud, manejo seguro de errores 400/404/500, persistencia JSON y validaciones) (#1).
 - Documentación inicial en `README.md` y `CHANGELOG.md` (#1).
+- Contrato OpenAPI de sesión RF1 en `docs/openapi.yaml` (`POST /api/sesion/iniciar`, `POST /api/sesion/cerrar`, `GET /api/sesion/actual`, cookie `sesion`) (#2).
+- Endpoints de sesión en `api/` con validación en la puerta, JWT (`JWT_SECRETO`, 1h) en cookie httpOnly (`SameSite=Lax`) y contraseñas hasheadas con bcryptjs (#2).
+- Scaffold de frontend en `web/` (React + TypeScript + Redux Toolkit + CSS Modules) con login funcional mínimo e hidratación de sesión por cookie (#2).
+- Enrutado web con `react-router-dom` (`/iniciar-sesion`, `/` protegida y página 404 con retorno al inicio) (#2).
+- Pruebas de integración API para sesión (casos felices y bordes P0/P1) y pruebas web de formulario/slice/rutas (#2).
 
 ### Changed
 - Actualización de `AGENTS.md`, `docs/historias-usuario.md`, `docs/cheatsheet.md` y `.agents/skills/ciclo-historia-usuario/` para reflejar la decisión del equipo de usar archivos JSON en `api/data/` para el MVP (#1).
+- `api/data/feria.seed.json` ahora almacena hashes bcrypt de las claves demo; las claves en texto plano quedan documentadas en `README.md` para pruebas (#2).
+- `README.md` actualizado con setup de API/web, variables de entorno (`JWT_SECRETO`, `VITE_API_URL`), datos de prueba y rutas web (#2).
 
 ### Fixed
 - `crearRepositorioJson` ahora acepta `null` explícitamente como `rutaSemilla` para permitir bases vacías aisladas en tests sin caer en la semilla por defecto (#1).

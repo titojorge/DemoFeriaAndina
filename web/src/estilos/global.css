@@ -1,0 +1,32 @@
+:root {
+  --color-fondo: #f7f3ea;
+  --color-superficie: #fffaf0;
+  --color-texto: #2f2a1f;
+  --color-primario: #7a4b2d;
+  --color-primario-oscuro: #5f3921;
+  --color-borde: #d8cbb4;
+  --color-error: #9b2c2c;
+  --radio: 10px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  line-height: 1.4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}

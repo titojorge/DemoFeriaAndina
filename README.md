@@ -4,7 +4,18 @@ Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativa
 
 ## Estado actual del setup (`#1`)
 - **Backend (`/api`):** Inicializado con Node.js, Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), ESLint, Vitest y Supertest.
-- **Frontend (`/web`) y Pipeline CI (`.github/workflows/`):** Pendiente de incorporar en la segunda parte del issue `#1`.
+- **Frontend (`/web`):** Scaffold base con React + TypeScript + Redux Toolkit + CSS Modules, login funcional mínimo de RF1 (sesión por cookie httpOnly contra la API). Pipeline CI (`.github/workflows/`) pendiente de incorporar.
+
+## Datos de prueba (RF1)
+Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.seed.json` se guarda el hash bcrypt):
+
+| Rol | Email | Clave (demo) | cooperativaId |
+|---|---|---|---:|
+| cooperativa | `rosa@manosquebrada.demo` | `demo-cooperativa-1` | 1 |
+| cooperativa | `carmen@tejedoraspuna.demo` | `demo-cooperativa-2` | 2 |
+| comprador | `martin@comprador.demo` | `demo-comprador-1` | — |
+
+> Nota: la API nunca devuelve ni registra contraseñas. Configurar `JWT_SECRETO` en `.env` (ver `api/.env.example`). El login acepta el email sin distinguir mayúsculas/minúsculas y con espacios accidentales; la clave se valida tal cual se ingresa.
 
 ## Requisitos previos
 - **Node.js** 22 o superior (`node --version`)
@@ -20,11 +31,11 @@ Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativa
    ```bash
    npm install
    ```
-3. *(Opcional)* Copiar las variables de entorno de ejemplo:
+3. Copiar las variables de entorno de ejemplo y configurar el secreto JWT:
    ```bash
    cp .env.example .env
    ```
-   Si no se define `.env`, el servidor usa valores por defecto (`PORT=3000`, `CORS_ORIGIN=http://localhost:5173`, `DATA_FILE=./data/feria.json`). Al iniciar, si `api/data/feria.json` no existe, se genera automáticamente desde `api/data/feria.seed.json`.
+   Variables relevantes: `PORT` (defecto `3000`), `CORS_ORIGIN` (defecto `http://localhost:5173`), `DATA_FILE` (defecto `./data/feria.json`) y **`JWT_SECRETO` (obligatoria)** para firmar la cookie de sesión (JWT, 1h). No commitear secretos reales. Al iniciar, si `api/data/feria.json` no existe, se genera automáticamente desde `api/data/feria.seed.json`.
 4. Iniciar el servidor en modo desarrollo:
    ```bash
    npm run dev
@@ -39,6 +50,41 @@ Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativa
 | `npm run build` | Compila TypeScript en modo estricto hacia `api/dist/` |
 | `npm start` | Ejecuta el servidor compilado (`node dist/src/server.js`) |
 | `npm test` | Corre toda la suite de tests unitarios y de integración (Vitest + Supertest) |
+| `npm run lint` | Verifica estilo y reglas estrictas (ESLint, prohibido `any`) |
+
+## Cómo levantar el Frontend (`/web`)
+
+1. En otra terminal, ingresar a la carpeta del frontend:
+   ```bash
+   cd web
+   ```
+2. Instalar dependencias:
+   ```bash
+   npm install
+   ```
+3. Copiar las variables de entorno de ejemplo:
+   ```bash
+   cp .env.example .env
+   ```
+   (PowerShell: `Copy-Item .env.example .env`)
+   Variable relevante: `VITE_API_URL` (defecto `http://localhost:3000/api`).
+4. Iniciar la app en modo desarrollo:
+   ```bash
+   npm run dev
+   ```
+5. Abrir `http://localhost:5173`.
+
+> Requiere la API levantada (`cd api && npm run dev`) y `JWT_SECRETO` configurado en `api/.env`. El login usa cookie httpOnly (`credentials: 'include'`) y CORS con credenciales habilitado en la API.
+
+Rutas web (RF1): `/iniciar-sesion` (login) y `/` (inicio protegido). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
+
+## Comandos disponibles en `/web`
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | Levanta la app web en modo desarrollo (Vite) |
+| `npm run build` | Compila TypeScript y genera el build de producción |
+| `npm run preview` | Previsualiza el build de producción |
+| `npm test` | Corre tests de componentes/estado (Vitest + Testing Library) |
 | `npm run lint` | Verifica estilo y reglas estrictas (ESLint, prohibido `any`) |
 
 ## Estructura actual del repositorio
@@ -58,6 +104,16 @@ DemoFeriaAndina/
 │   │   ├── app.ts              # Instancia Express exportada para Supertest
 │   │   └── server.ts           # Punto de entrada del servidor
 │   └── tests/                  # Pruebas unitarias y de integración
+├── web/
+│   ├── src/
+│   │   ├── app/                # Store y hooks tipados de Redux Toolkit
+│   │   ├── features/sesion/    # Slice, thunks y servicio API de sesión (RF1)
+│   │   ├── componentes/        # Componentes UI (CSS Modules)
+│   │   ├── paginas/            # Páginas/vistas
+│   │   ├── servicios/          # Cliente HTTP base (credentials: include)
+│   │   ├── estilos/            # Estilos globales
+│   │   └── test/               # Setup de Testing Library
+│   └── ...                     # Vite, tsconfig, eslint, vitest
 ├── docs/
 │   ├── openapi.yaml            # Contrato API compartido entre Front y Back
 │   ├── plan.md                 # Equipo, sprints, backlog y gitflow

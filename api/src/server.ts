@@ -11,6 +11,8 @@ async function iniciarServidor(): Promise<void> {
   const app = crearApp({
     origenCors: config.origenCors,
     repositorio,
+    jwtSecreto: config.jwtSecreto,
+    entorno: config.entorno,
   });
 
   app.listen(config.puerto, () => {

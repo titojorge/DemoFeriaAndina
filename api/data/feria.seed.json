@@ -16,7 +16,7 @@
       "id": 1,
       "nombre": "Rosa Vilte",
       "email": "rosa@manosquebrada.demo",
-      "clave": "demo-cooperativa-1",
+      "clave": "$2b$10$gR1mS584d.dgocY6yh.Sm.NQxXdjUvjp/GVr3Pld7zvKvme4lEHVi",
       "rol": "cooperativa",
       "cooperativaId": 1
     },
@@ -24,7 +24,7 @@
       "id": 2,
       "nombre": "Carmen Cruz",
       "email": "carmen@tejedoraspuna.demo",
-      "clave": "demo-cooperativa-2",
+      "clave": "$2b$10$9X/VH8qLwIfMfvUo4g68IuoPKPN2cBuQpNGtMOP6BJxPWpurl0zBW",
       "rol": "cooperativa",
       "cooperativaId": 2
     },
@@ -32,7 +32,7 @@
       "id": 3,
       "nombre": "Martín Quispe",
       "email": "martin@comprador.demo",
-      "clave": "demo-comprador-1",
+      "clave": "$2b$10$GG0DVN74r2d9mPXEs/wyI.j1M.1Jn3ojeIET8KvGrV3xRUuGxUvv2",
       "rol": "comprador"
     }
   ],
