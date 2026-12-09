@@ -34,7 +34,7 @@
 | RF1 | [#2 · Login simple con dos roles (`cooperativa` y `comprador`)](https://github.com/titojorge/DemoFeriaAndina/issues/2) ([detalle](./historias-usuario.md#rf1--login-simple-con-dos-roles-cooperativa-y-comprador)) | S | Lucas Ramos | Sprint 1 |
 | RF2 | [#3 · ABM de productos con stock](https://github.com/titojorge/DemoFeriaAndina/issues/3) ([detalle](./historias-usuario.md#rf2--abm-de-productos-con-stock)) | M | Jorge Zoto | Sprint 1 |
 | RF3 | [#4 · Armado y confirmación de pedido validando stock](https://github.com/titojorge/DemoFeriaAndina/issues/4) ([detalle](./historias-usuario.md#rf3--armado-y-confirmaci%C3%B3n-de-pedido-validando-stock)) | L | Pendiente | Sprint 2 |
-| RF4 | [#5 · Cambio de estado del pedido](https://github.com/titojorge/DemoFeriaAndina/issues/5) ([detalle](./historias-usuario.md#rf4--cambio-de-estado-del-pedido)) | S | Pendiente | Sprint 2 |
+| RF4 | [#5 · Cambio de estado del pedido](https://github.com/titojorge/DemoFeriaAndina/issues/5) ([detalle](./historias-usuario.md#rf4--cambio-de-estado-del-pedido)) | S | Darío Mamani | Sprint 2 |
 | RF5 | [#6 · Panel con ventas por producto y por mes](https://github.com/titojorge/DemoFeriaAndina/issues/6) ([detalle](./historias-usuario.md#rf5--panel-con-ventas-por-producto-y-por-mes)) | M | Pendiente | Sprint 2 |
 
 ## Sprints

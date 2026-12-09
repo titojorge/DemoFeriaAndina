@@ -27,3 +27,7 @@ export interface CrearPedidoSolicitud {
   cooperativaId: number;
   items: ItemPedidoSolicitud[];
 }
+
+export interface CambiarEstadoPedidoSolicitud {
+  estado: EstadoPedido;
+}

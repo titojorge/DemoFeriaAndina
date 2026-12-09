@@ -2,9 +2,9 @@
 
 Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativas de la feria) que permite gestionar catálogo, stock, pedidos con validación de inventario, seguimiento de estados y panel de ventas.
 
-## Estado actual (`#1`–`#4`)
-- **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`), catálogo + ABM de productos con stock (`RF2`) y confirmación de pedidos con validación de stock (`RF3`), ESLint, Vitest y Supertest.
-- **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`), gestión/catálogo de productos (`RF2`) y armado/confirmación de pedido para comprador (`RF3`). Pipeline CI (`.github/workflows/`) configurado en el repositorio.
+## Estado actual (`#1`–`#5`)
+- **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`), catálogo + ABM de productos con stock (`RF2`), confirmación de pedidos con validación de stock (`RF3`) y listado/cambio de estado de pedidos (`RF4`), ESLint, Vitest y Supertest.
+- **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`), gestión/catálogo de productos (`RF2`), armado/confirmación de pedido para comprador (`RF3`) y listado + avance de estado de pedidos (`RF4`). Pipeline CI (`.github/workflows/`) configurado en el repositorio.
 
 ## Datos de prueba (RF1)
 Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.seed.json` se guarda el hash bcrypt):
@@ -54,12 +54,18 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 - `PUT /api/productos/:id` *(requiere rol `cooperativa` dueña)*: actualiza `nombre`, `categoria`, `precio` y `stock` (`404` si no existe o es de otra cooperativa).
 - `DELETE /api/productos/:id` *(requiere rol `cooperativa` dueña)*: baja lógica (`activo = false`, `404` si no existe, ya está inactivo o es de otra cooperativa).
 
-## Endpoint de pedidos (`RF3`)
+## Endpoints de pedidos (`RF3`–`RF4`)
+- `GET /api/pedidos` *(requiere sesión de `cooperativa` o `comprador`)*: devuelve únicamente los pedidos de la cooperativa autenticada o los pedidos creados por el comprador autenticado, ordenados del más reciente al más antiguo (`200 []` si no existen pedidos; `401` sin sesión).
 - `POST /api/pedidos` *(requiere rol `comprador`)*: confirma un pedido para una cooperativa. Body: `{ cooperativaId, items: [{ productoId, cantidad }] }`.
   - `201`: pedido creado en estado `recibido`, con snapshot de ítems (`nombreProducto`, `precioUnitario`), `total` calculado en servidor y fechas ISO; descuenta stock de forma atómica.
   - `400 { error }`: body/parámetros inválidos o referencias inválidas (cooperativa/producto inexistente, inactivo, de otra cooperativa, ítems duplicados).
   - `409 { error }`: stock insuficiente para uno o más productos; **no** crea pedido ni modifica stock.
   - `401/403 { error }`: sin sesión o rol distinto de comprador.
+- `PATCH /api/pedidos/:id/estado` *(requiere rol `cooperativa` dueña del pedido)*: avanza el estado del pedido siguiendo estrictamente el orden `recibido → preparado → entregado`. Body: `{ estado }`.
+  - `200`: pedido actualizado con nueva fecha y hora ISO en `actualizadoEn`.
+  - `400 { error }`: parámetro `:id` inválido, cuerpo inválido o transición fuera de orden (salto, retroceso o estado repetido).
+  - `404 { error }`: pedido inexistente o perteneciente a otra cooperativa.
+  - `401/403 { error }`: sin sesión o rol distinto de cooperativa.
 
 ## Comandos disponibles en `/api`
 | Comando | Descripción |
@@ -94,7 +100,7 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 
 > Requiere la API levantada (`cd api && npm run dev`) y `JWT_SECRETO` configurado en `api/.env`. El login usa cookie httpOnly (`credentials: 'include'`) y CORS con credenciales habilitado en la API.
 
-Rutas web (`RF1`–`RF3`): `/iniciar-sesion` (login) y `/` (inicio protegido: catálogo para `comprador` con armado/confirmación de pedido, y gestión ABM de productos para `cooperativa`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
+Rutas web (`RF1`–`RF4`): `/iniciar-sesion` (login) y `/` (inicio protegido: para `comprador`, catálogo con armado/confirmación de pedido y seguimiento de estado de sus pedidos; para `cooperativa`, gestión ABM de productos y listado de pedidos propios con botones para avanzar estado `recibido → preparado → entregado`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
 
 ## Comandos disponibles en `/web`
 | Comando | Descripción |
@@ -127,6 +133,7 @@ DemoFeriaAndina/
 │   │   ├── app/                # Store y hooks tipados de Redux Toolkit
 │   │   ├── features/sesion/    # Slice, thunks y servicio API de sesión (RF1)
 │   │   ├── features/productos/ # Slice, thunks y servicio API de productos (RF2)
+│   │   ├── features/pedidos/   # Slice, thunks y servicio API de pedidos (RF3–RF4)
 │   │   ├── componentes/        # Componentes UI (CSS Modules)
 │   │   ├── paginas/            # Páginas/vistas
 │   │   ├── servicios/          # Cliente HTTP base (credentials: include)

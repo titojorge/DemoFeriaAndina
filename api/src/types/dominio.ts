@@ -91,6 +91,13 @@ export interface CrearPedidoSolicitud {
 }
 
 /**
+ * Datos de entrada validados para cambiar el estado de un pedido (RF4).
+ */
+export interface CambiarEstadoPedidoSolicitud {
+  estado: EstadoPedido;
+}
+
+/**
  * Pedido realizado por un comprador a una única cooperativa (RF3–RF5).
  */
 export interface Pedido {
