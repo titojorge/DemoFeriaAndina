@@ -46,3 +46,29 @@ export function crearMiddlewareRequiereCooperativa(deps: AutenticacionDependenci
     }
   };
 }
+
+/**
+ * Verifica que la petición cuente con una sesión válida de rol comprador.
+ */
+export function crearMiddlewareRequiereComprador(deps: AutenticacionDependencias) {
+  return async function requiereComprador(
+    req: Request,
+    _res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const cookies = req.cookies as Record<string, unknown> | undefined;
+      const token = typeof cookies?.sesion === 'string' ? cookies.sesion : undefined;
+      const usuario = await obtenerSesionActual(deps.repositorio, deps.jwtSecreto, token);
+
+      if (usuario.rol !== 'comprador') {
+        throw new ErrorHttp(403, 'Acceso restringido a usuarios con rol comprador');
+      }
+
+      (req as SolicitudAutenticada).usuario = usuario;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}

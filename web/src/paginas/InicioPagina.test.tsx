@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import pedidosReducer from '../features/pedidos/pedidosSlice';
 import productosReducer from '../features/productos/productosSlice';
 import * as productosApi from '../features/productos/servicios/productosApi';
 import sesionReducer, { type SesionState } from '../features/sesion/sesionSlice';
@@ -17,7 +18,7 @@ vi.mock('../features/productos/servicios/productosApi', () => ({
 
 function renderizarInicio(sesion: SesionState) {
   const store = configureStore({
-    reducer: { sesion: sesionReducer, productos: productosReducer },
+    reducer: { sesion: sesionReducer, productos: productosReducer, pedidos: pedidosReducer },
     preloadedState: { sesion },
   });
 
@@ -106,7 +107,7 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
       sesionVerificada: true,
     });
 
-    expect(await screen.findByText('Quinua orgánica 1 kg')).toBeInTheDocument();
+    expect((await screen.findAllByText('Quinua orgánica 1 kg')).length).toBeGreaterThan(0);
     expect(productosApi.listarProductosApi).toHaveBeenCalledWith(undefined);
     expect(screen.queryByRole('button', { name: 'Crear producto' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Editar/i })).not.toBeInTheDocument();

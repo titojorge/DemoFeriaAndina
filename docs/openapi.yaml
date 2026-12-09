@@ -17,6 +17,8 @@ tags:
     description: Inicio, cierre y consulta de sesión
   - name: Productos
     description: Catálogo público y ABM de productos con stock por cooperativa (RF2)
+  - name: Pedidos
+    description: Armado y confirmación de pedidos por comprador (RF3)
 
 paths:
   /salud:
@@ -327,6 +329,64 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorRespuesta'
 
+  /pedidos:
+    post:
+      tags:
+        - Pedidos
+      summary: Confirma un pedido de un comprador validando stock
+      description: >-
+        Crea un pedido en estado recibido para una cooperativa. Valida que todos
+        los productos existan, estén activos y pertenezcan a la cooperativa, y
+        que haya stock suficiente. Si alguna validación de referencia falla
+        responde 400; si falta stock responde 409 sin crear el pedido ni
+        modificar stock. El compradorId se toma de la sesión autenticada.
+      operationId: confirmarPedido
+      security:
+        - cookieSesion: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearPedidoSolicitud'
+      responses:
+        '201':
+          description: Pedido creado en estado recibido y stock descontado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: Parámetros/cuerpo inválidos o referencias de cooperativa/producto inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '403':
+          description: Rol sin permisos para confirmar pedidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '409':
+          description: Stock insuficiente para uno o más productos; no se crea pedido ni se modifica stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
 components:
   securitySchemes:
     cookieSesion:
@@ -496,6 +556,36 @@ components:
         stock:
           type: integer
           minimum: 0
+
+    ItemPedidoSolicitud:
+      type: object
+      additionalProperties: false
+      required:
+        - productoId
+        - cantidad
+      properties:
+        productoId:
+          type: integer
+          minimum: 1
+        cantidad:
+          type: integer
+          minimum: 1
+
+    CrearPedidoSolicitud:
+      type: object
+      additionalProperties: false
+      required:
+        - cooperativaId
+        - items
+      properties:
+        cooperativaId:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemPedidoSolicitud'
 
     EstadoPedido:
       type: string
