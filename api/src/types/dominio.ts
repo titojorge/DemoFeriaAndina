@@ -55,6 +55,16 @@ export interface Producto {
 }
 
 /**
+ * Datos de entrada validados para alta y actualización de productos (RF2).
+ */
+export interface ProductoEntrada {
+  nombre: string;
+  categoria: string;
+  precio: number;
+  stock: number;
+}
+
+/**
  * Ítem individual dentro de un pedido (RF3).
  */
 export interface ItemPedido {

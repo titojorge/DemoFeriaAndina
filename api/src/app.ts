@@ -9,6 +9,7 @@ import {
   manejadorErrores,
   rutaNoEncontrada,
 } from './middlewares/manejadorErrores.js';
+import { crearRutasProductos } from './rutas/productos.rutas.js';
 import { crearRutasSalud } from './rutas/salud.rutas.js';
 import { crearRutasSesion } from './rutas/sesion.rutas.js';
 
@@ -40,6 +41,7 @@ export function crearApp(opciones: OpcionesApp = {}): Express {
 
   app.use('/api', crearRutasSalud());
   app.use('/api', crearRutasSesion({ repositorio, jwtSecreto, entorno }));
+  app.use('/api', crearRutasProductos({ repositorio, jwtSecreto }));
 
   app.use(rutaNoEncontrada);
   app.use(manejadorErrores);

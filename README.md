@@ -2,9 +2,9 @@
 
 Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativas de la feria) que permite gestionar catálogo, stock, pedidos con validación de inventario, seguimiento de estados y panel de ventas.
 
-## Estado actual del setup (`#1`)
-- **Backend (`/api`):** Inicializado con Node.js, Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), ESLint, Vitest y Supertest.
-- **Frontend (`/web`):** Scaffold base con React + TypeScript + Redux Toolkit + CSS Modules, login funcional mínimo de RF1 (sesión por cookie httpOnly contra la API). Pipeline CI (`.github/workflows/`) pendiente de incorporar.
+## Estado actual (`#1`, `#2`, `#3`)
+- **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`) y catálogo + ABM de productos con stock (`RF2`), ESLint, Vitest y Supertest.
+- **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`) y gestión/catálogo de productos (`RF2`). Pipeline CI (`.github/workflows/`) pendiente de incorporar.
 
 ## Datos de prueba (RF1)
 Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.seed.json` se guarda el hash bcrypt):
@@ -46,6 +46,13 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
    ```
 5. Verificar que la API responde:
    - `GET http://localhost:3000/api/salud` → `200 OK`
+   - `GET http://localhost:3000/api/productos` → `200 OK` (catálogo inicial desde `api/data/feria.seed.json`)
+
+## Endpoints de productos (`RF2`)
+- `GET /api/productos` *(público, query opcional `?cooperativaId=<id>`)*: lista productos activos (`200 []` si no hay resultados).
+- `POST /api/productos` *(requiere rol `cooperativa`)*: crea un producto asociado a la cooperativa autenticada (`201`).
+- `PUT /api/productos/:id` *(requiere rol `cooperativa` dueña)*: actualiza `nombre`, `categoria`, `precio` y `stock` (`404` si no existe o es de otra cooperativa).
+- `DELETE /api/productos/:id` *(requiere rol `cooperativa` dueña)*: baja lógica (`activo = false`, `404` si no existe, ya está inactivo o es de otra cooperativa).
 
 ## Comandos disponibles en `/api`
 | Comando | Descripción |
@@ -80,7 +87,7 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 
 > Requiere la API levantada (`cd api && npm run dev`) y `JWT_SECRETO` configurado en `api/.env`. El login usa cookie httpOnly (`credentials: 'include'`) y CORS con credenciales habilitado en la API.
 
-Rutas web (RF1): `/iniciar-sesion` (login) y `/` (inicio protegido). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
+Rutas web (`RF1`–`RF2`): `/iniciar-sesion` (login) y `/` (inicio protegido con catálogo para `comprador` y gestión ABM de productos para `cooperativa`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
 
 ## Comandos disponibles en `/web`
 | Comando | Descripción |
@@ -112,6 +119,7 @@ DemoFeriaAndina/
 │   ├── src/
 │   │   ├── app/                # Store y hooks tipados de Redux Toolkit
 │   │   ├── features/sesion/    # Slice, thunks y servicio API de sesión (RF1)
+│   │   ├── features/productos/ # Slice, thunks y servicio API de productos (RF2)
 │   │   ├── componentes/        # Componentes UI (CSS Modules)
 │   │   ├── paginas/            # Páginas/vistas
 │   │   ├── servicios/          # Cliente HTTP base (credentials: include)

@@ -71,3 +71,12 @@
 - Decisión: 🟢 aceptado
 - Por qué: Node 22 ya carga archivos de entorno de forma nativa; así se evita una dependencia adicional y no se comparte una clave JWT entre desarrolladores.
 - Cómo lo verificamos: carga de `JWT_SECRETO` con `node --env-file` desde un archivo temporal; `npm test` (68/68), `npm run lint` y `npm run build` en verde en `api/`.
+
+## 2026-12-08 · RF2 ABM de productos con stock, persistencia JSON y web (#3)
+- Quién: Jorge Zoto
+- Herramienta: Antigravity
+- Prompt (resumido o link a la skill): `.agents/skills/ciclo-historia-usuario/SKILL.md` — Fases 1–4 para RF2 (#3), usando JSON en `api/data/` sin base de datos externa, incluyendo `/web` y tests con casos límite.
+- Qué propuso la IA: Rama `feature/3-abm-productos` sobre RF1 (`origin/feature/2-login-simple-roles`), contrato OpenAPI (`GET/POST /productos`, `PUT/DELETE /productos/{id}`), capa `api/data/productos.datos.ts` sobre `RepositorioJson`, middleware `requiereCooperativa` (401/403), baja lógica (`activo = false`) con `404` ante productos ajenos/inexistentes, UI móvil en `web/` (`productosSlice`, `ProductoFormulario`, `CatalogoProductos`) y batería de tests de casos límite.
+- Decisión: 🟢 aceptado
+- Por qué: Se integró directamente con la sesión JWT de RF1 sin duplicar autenticación, la baja lógica preserva la integridad de los pedidos históricos en `feria.seed.json` y se aislaron los datos por `cooperativaId` con cobertura de bordes numéricos, concurrencia y roles.
+- Cómo lo verificamos: test/lint/build (`api`: `npm run lint`, `npm run build`, `npm test` — 118/118 tests; `web`: `npm run lint`, `npm run build`, `npm test` — 16/16 tests), prueba de regresión rompiendo aislamiento por `cooperativaId` (fallaron 2 tests esperados y luego se restauró) y revisión 1:1 `docs/openapi.yaml` ↔ `api/src/rutas/productos.rutas.ts`.
