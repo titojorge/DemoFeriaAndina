@@ -9,9 +9,14 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 - Endpoint de confirmación de pedido en `api/` (ruta/controlador/servicio/validación) con middleware de rol `comprador` y creación atómica en `api/data/pedidos.datos.ts`: valida referencias y stock, crea pedido en estado `recibido` con snapshot/total calculado en servidor y descuenta stock; ante `409` no crea pedido ni modifica stock (#4).
 - Flujo mínimo de armado/confirmación de pedido para comprador en `web/` (slice Redux, cliente API y componente `PedidoCarrito`) integrado en la página de inicio (#4).
 - Pruebas de integración API para RF3 con casos borde (401/403, validaciones 400, referencias inválidas, stock insuficiente/stock 0, límite cantidad==stock, atomicidad multi-item y producto inactivo) (#4).
+- Contrato OpenAPI de pedidos RF4 en `docs/openapi.yaml` (`GET /api/pedidos`, `PATCH /api/pedidos/{id}/estado` y esquema `CambiarEstadoPedidoSolicitud`) (#5).
+- Endpoints `GET /api/pedidos` (aislado por cooperativa o comprador autenticado) y `PATCH /api/pedidos/:id/estado` (solo cooperativa dueña, transición estricta `recibido → preparado → entregado`, registro de `actualizadoEn`, `400` fuera de orden y `404` ante pedido inexistente o ajeno) en `api/` (#5).
+- Listado responsivo de pedidos y avance de estado en `web/` (`cargarPedidos` y `cambiarEstadoPedido` en `pedidosSlice`, componente `ListadoPedidos` con CSS Modules integrado en `InicioPagina`) (#5).
+- Pruebas de integración API con casos borde (`400`, `401`, `403`, `404`, transiciones válidas e inválidas y aislamiento entre cooperativas) y pruebas web de `ListadoPedidos` e `InicioPagina` para RF4 (#5).
 
 ### Changed
 - `README.md` actualizado con estado, endpoint y flujo web de RF3 (#4).
+- `README.md`, `docs/bitacora.md`, `docs/impacto.md` y `docs/plan.md` actualizados con los endpoints, flujo web y decisiones de RF4 (#5).
 
 ## [0.3.0] - 2026-12-09
 
