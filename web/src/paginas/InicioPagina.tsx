@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { CatalogoProductos } from '../componentes/CatalogoProductos/CatalogoProductos';
+import { PedidoCarrito } from '../componentes/PedidoCarrito/PedidoCarrito';
 import { ProductoFormulario } from '../componentes/ProductoFormulario/ProductoFormulario';
 import {
   actualizarProducto,
@@ -132,6 +133,8 @@ export function InicioPagina() {
             }}
             onDarDeBaja={manejarDarDeBaja}
           />
+
+          {!esCooperativa ? <PedidoCarrito productos={productos} /> : null}
         </section>
       </section>
     </main>

@@ -75,6 +75,22 @@ export interface ItemPedido {
 }
 
 /**
+ * Ítem de entrada para confirmar un pedido (RF3).
+ */
+export interface ItemPedidoSolicitud {
+  productoId: number;
+  cantidad: number;
+}
+
+/**
+ * Datos de entrada validados para confirmar un pedido (RF3).
+ */
+export interface CrearPedidoSolicitud {
+  cooperativaId: number;
+  items: ItemPedidoSolicitud[];
+}
+
+/**
  * Pedido realizado por un comprador a una única cooperativa (RF3–RF5).
  */
 export interface Pedido {
