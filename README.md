@@ -2,9 +2,9 @@
 
 Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativas de la feria) que permite gestionar catálogo, stock, pedidos con validación de inventario, seguimiento de estados y panel de ventas.
 
-## Estado actual (`#1`, `#2`, `#3`)
-- **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`) y catálogo + ABM de productos con stock (`RF2`), ESLint, Vitest y Supertest.
-- **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`) y gestión/catálogo de productos (`RF2`). Pipeline CI (`.github/workflows/`) pendiente de incorporar.
+## Estado actual (`#1`–`#4`)
+- **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`), catálogo + ABM de productos con stock (`RF2`) y confirmación de pedidos con validación de stock (`RF3`), ESLint, Vitest y Supertest.
+- **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`), gestión/catálogo de productos (`RF2`) y armado/confirmación de pedido para comprador (`RF3`). Pipeline CI (`.github/workflows/`) configurado en el repositorio.
 
 ## Datos de prueba (RF1)
 Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.seed.json` se guarda el hash bcrypt):
@@ -54,6 +54,13 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 - `PUT /api/productos/:id` *(requiere rol `cooperativa` dueña)*: actualiza `nombre`, `categoria`, `precio` y `stock` (`404` si no existe o es de otra cooperativa).
 - `DELETE /api/productos/:id` *(requiere rol `cooperativa` dueña)*: baja lógica (`activo = false`, `404` si no existe, ya está inactivo o es de otra cooperativa).
 
+## Endpoint de pedidos (`RF3`)
+- `POST /api/pedidos` *(requiere rol `comprador`)*: confirma un pedido para una cooperativa. Body: `{ cooperativaId, items: [{ productoId, cantidad }] }`.
+  - `201`: pedido creado en estado `recibido`, con snapshot de ítems (`nombreProducto`, `precioUnitario`), `total` calculado en servidor y fechas ISO; descuenta stock de forma atómica.
+  - `400 { error }`: body/parámetros inválidos o referencias inválidas (cooperativa/producto inexistente, inactivo, de otra cooperativa, ítems duplicados).
+  - `409 { error }`: stock insuficiente para uno o más productos; **no** crea pedido ni modifica stock.
+  - `401/403 { error }`: sin sesión o rol distinto de comprador.
+
 ## Comandos disponibles en `/api`
 | Comando | Descripción |
 |---|---|
@@ -87,7 +94,7 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 
 > Requiere la API levantada (`cd api && npm run dev`) y `JWT_SECRETO` configurado en `api/.env`. El login usa cookie httpOnly (`credentials: 'include'`) y CORS con credenciales habilitado en la API.
 
-Rutas web (`RF1`–`RF2`): `/iniciar-sesion` (login) y `/` (inicio protegido con catálogo para `comprador` y gestión ABM de productos para `cooperativa`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
+Rutas web (`RF1`–`RF3`): `/iniciar-sesion` (login) y `/` (inicio protegido: catálogo para `comprador` con armado/confirmación de pedido, y gestión ABM de productos para `cooperativa`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
 
 ## Comandos disponibles en `/web`
 | Comando | Descripción |

@@ -89,3 +89,12 @@
 - Decisión: 🟢 aceptado
 - Por qué: Se aprobó implementar CI para validar automáticamente ambas aplicaciones con checks independientes y facilitar el bloqueo de merges cuando lint, tests o build fallen; no incluye despliegues.
 - Cómo lo verificamos: Inspección de `AGENTS.md`, scripts y lockfiles de `api/` y `web/`, configuración de tests y consulta de versiones oficiales de `actions/checkout@v7` y `actions/setup-node@v7`. Se agregó `.github/workflows/ci.yml`; la validación remota del workflow queda pendiente de ejecución en GitHub.
+
+## 2026-12-09 · RF3 armado y confirmación de pedido validando stock (#4)
+- Quién: Lucas Ramos
+- Herramienta: OpenCode
+- Prompt (resumido o link a la skill): `.agents/skills/ciclo-historia-usuario/SKILL.md` — Fases 1-4 para RF3 (#4), con decisiones de diseño aprobadas por el usuario antes de implementar.
+- Qué propuso la IA: Contrato OpenAPI `POST /api/pedidos` (rol comprador, cookie sesión) con `CrearPedidoSolicitud` (`cooperativaId` + `items[]` sin duplicados), respuestas 201/400/401/403/409/500; validación en puerta; confirmación atómica en `api/data/pedidos.datos.ts` usando `RepositorioJson.actualizar` (verifica cooperativa/productos activos de la misma cooperativa, valida stock total antes de mutar, descuenta stock, crea pedido `recibido` con snapshot y total calculado en servidor). En web, slice/cliente de pedidos y componente `PedidoCarrito` para comprador. Se dejó fuera `GET /pedidos` por no estar en RF3 (acordado para RF4).
+- Decisión: 🟢 aceptado
+- Por qué: Cumple criterios de aceptación de RF3 y decisiones aprobadas (400 para referencias inválidas en body, 404 reservado a path; pedido de una sola cooperativa; sin carrito API; duplicados 400; total en servidor; descuento atómico solo en confirmación exitosa). No se agregaron dependencias ni se reescribió historial publicado del changelog.
+- Cómo lo verificamos: comparación OpenAPI↔rutas reales sin diferencias; `api`: `npm run lint`, `npm test -- --run` (123/123, incluye 9 tests RF3) y `npm run build`; regresión controlada (se omitió validación de stock) => 3 tests RF3 fallaron, luego se revirtió y volvieron a pasar; `web`: `npm run lint`, `npm test -- --run` (16/16) y `npm run build`.

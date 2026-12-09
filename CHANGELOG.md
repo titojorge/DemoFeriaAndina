@@ -4,6 +4,15 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 
 ## [Unreleased]
 
+### Added
+- Contrato OpenAPI de pedidos RF3 en `docs/openapi.yaml` (`POST /api/pedidos`, esquemas `CrearPedidoSolicitud` e `ItemPedidoSolicitud`) (#4).
+- Endpoint de confirmación de pedido en `api/` (ruta/controlador/servicio/validación) con middleware de rol `comprador` y creación atómica en `api/data/pedidos.datos.ts`: valida referencias y stock, crea pedido en estado `recibido` con snapshot/total calculado en servidor y descuenta stock; ante `409` no crea pedido ni modifica stock (#4).
+- Flujo mínimo de armado/confirmación de pedido para comprador en `web/` (slice Redux, cliente API y componente `PedidoCarrito`) integrado en la página de inicio (#4).
+- Pruebas de integración API para RF3 con casos borde (401/403, validaciones 400, referencias inválidas, stock insuficiente/stock 0, límite cantidad==stock, atomicidad multi-item y producto inactivo) (#4).
+
+### Changed
+- `README.md` actualizado con estado, endpoint y flujo web de RF3 (#4).
+
 ## [0.3.0] - 2026-12-09
 
 ### Added
