@@ -1,0 +1,124 @@
+.contenedor {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tituloPedido {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-primario);
+}
+
+.etiquetaEstado {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.estadoRecibido {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.estadoPreparado {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.estadoEntregado {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.92rem;
+}
+
+.pie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-borde);
+  padding-top: 0.65rem;
+}
+
+@media (min-width: 600px) {
+  .pie {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #57534e;
+}
+
+.total {
+  margin: 0;
+  font-weight: 700;
+}
+
+.botonAccion {
+  padding: 0.6rem 0.95rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primario);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botonAccion:hover:not(:disabled) {
+  background: var(--color-primario-oscuro);
+}
+
+.botonAccion:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensaje {
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 600;
+}

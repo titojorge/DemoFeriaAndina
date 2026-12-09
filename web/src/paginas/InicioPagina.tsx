@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { CatalogoProductos } from '../componentes/CatalogoProductos/CatalogoProductos';
+import { ListadoPedidos } from '../componentes/ListadoPedidos/ListadoPedidos';
 import { PedidoCarrito } from '../componentes/PedidoCarrito/PedidoCarrito';
 import { ProductoFormulario } from '../componentes/ProductoFormulario/ProductoFormulario';
+import {
+  cambiarEstadoPedido,
+  cargarPedidos,
+} from '../features/pedidos/pedidosSlice';
+import type { EstadoPedido } from '../features/pedidos/tipos';
 import {
   actualizarProducto,
   cargarProductos,
@@ -22,6 +28,12 @@ export function InicioPagina() {
     guardando,
     mensajeError: errorProductos,
   } = useAppSelector((state) => state.productos);
+  const {
+    lista: pedidos,
+    estadoLista: estadoListaPedidos,
+    actualizandoId,
+    errorLista: errorPedidos,
+  } = useAppSelector((state) => state.pedidos);
 
   const [productoEnEdicion, setProductoEnEdicion] = useState<Producto | null>(null);
 
@@ -33,6 +45,7 @@ export function InicioPagina() {
       return;
     }
     void dispatch(cargarProductos(cooperativaFiltro));
+    void dispatch(cargarPedidos());
   }, [dispatch, usuario, cooperativaFiltro]);
 
   if (!usuario) {
@@ -60,6 +73,10 @@ export function InicioPagina() {
       setProductoEnEdicion(null);
     }
     void dispatch(darDeBajaProducto(id));
+  }
+
+  function manejarCambiarEstadoPedido(pedidoId: number, nuevoEstado: EstadoPedido): void {
+    void dispatch(cambiarEstadoPedido({ id: pedidoId, solicitud: { estado: nuevoEstado } }));
   }
 
   return (
@@ -135,6 +152,20 @@ export function InicioPagina() {
           />
 
           {!esCooperativa ? <PedidoCarrito productos={productos} /> : null}
+        </section>
+
+        <section className={estilos.seccionProductos} aria-labelledby="titulo-pedidos">
+          <h2 id="titulo-pedidos" className={estilos.tituloSeccion}>
+            {esCooperativa ? 'Pedidos recibidos' : 'Mis pedidos'}
+          </h2>
+          <ListadoPedidos
+            pedidos={pedidos}
+            cargando={estadoListaPedidos === 'cargando'}
+            actualizandoId={actualizandoId}
+            mensajeError={errorPedidos}
+            esCooperativa={esCooperativa}
+            onCambiarEstado={manejarCambiarEstadoPedido}
+          />
         </section>
       </section>
     </main>
