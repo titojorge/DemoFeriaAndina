@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  # Ejecuta la validación para cada pull request dirigido a main.
+  pull_request:
+    branches: [main]
+  # Vuelve a validar los cambios que llegan directamente a main.
+  push:
+    branches: [main]
+
+# Solo se necesita leer el contenido del repositorio para compilar y probar.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Ejecuta los comandos dentro de la aplicación backend.
+        working-directory: api
+    steps:
+      # Descarga el commit asociado al evento.
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Instala Node 24 y cachea npm usando el lockfile del backend.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      # Instala las dependencias exactamente como fija package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+
+      # Falla si ESLint encuentra problemas.
+      - name: Lint
+        run: npm run lint
+
+      # Ejecuta las pruebas de backend.
+      - name: Test
+        run: npm test
+
+      # Comprueba que TypeScript compile el backend.
+      - name: Build
+        run: npm run build
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Ejecuta los comandos dentro de la aplicación frontend.
+        working-directory: web
+    steps:
+      # Descarga el commit asociado al evento.
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Instala Node 24 y cachea npm usando el lockfile del frontend.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # Instala las dependencias exactamente como fija package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+
+      # Falla si ESLint encuentra problemas.
+      - name: Lint
+        run: npm run lint
+
+      # Ejecuta las pruebas de frontend.
+      - name: Test
+        run: npm test
+
+      # Comprueba TypeScript y genera el build de Vite.
+      - name: Build
+        run: npm run build
