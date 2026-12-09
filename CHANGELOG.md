@@ -4,6 +4,8 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Added
 - Contrato OpenAPI de productos RF2 en `docs/openapi.yaml` (`GET /api/productos`, `POST /api/productos`, `PUT /api/productos/{id}`, `DELETE /api/productos/{id}` y esquema `ProductoEntrada`) (#3).
 - Capa de datos JSON tipada en `api/data/productos.datos.ts` y endpoints de catálogo y ABM de productos en `api/` con validación en la puerta, middleware de rol `cooperativa` y aislamiento estricto por `cooperativaId` (#3).
