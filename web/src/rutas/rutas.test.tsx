@@ -7,6 +7,7 @@ import App from '../App';
 import pedidosReducer from '../features/pedidos/pedidosSlice';
 import productosReducer from '../features/productos/productosSlice';
 import sesionReducer, { type SesionState } from '../features/sesion/sesionSlice';
+import ventasReducer from '../features/ventas/ventasSlice';
 
 vi.mock('../features/pedidos/servicios/pedidosApi', () => ({
   listarPedidosApi: vi.fn(() => Promise.resolve([])),
@@ -27,9 +28,18 @@ vi.mock('../features/productos/servicios/productosApi', () => ({
   darDeBajaProductoApi: vi.fn(),
 }));
 
+vi.mock('../features/ventas/servicios/ventasApi', () => ({
+  obtenerResumenVentasApi: vi.fn(() => Promise.resolve([])),
+}));
+
 function crearStoreSesion(sesion: SesionState) {
   return configureStore({
-    reducer: { sesion: sesionReducer, productos: productosReducer, pedidos: pedidosReducer },
+    reducer: {
+      sesion: sesionReducer,
+      productos: productosReducer,
+      pedidos: pedidosReducer,
+      ventas: ventasReducer,
+    },
     preloadedState: { sesion },
   });
 }

@@ -2,9 +2,9 @@
 
 Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativas de la feria) que permite gestionar catálogo, stock, pedidos con validación de inventario, seguimiento de estados y panel de ventas.
 
-## Estado actual (`#1`–`#5`)
-- **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`), catálogo + ABM de productos con stock (`RF2`), confirmación de pedidos con validación de stock (`RF3`) y listado/cambio de estado de pedidos (`RF4`), ESLint, Vitest y Supertest.
-- **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`), gestión/catálogo de productos (`RF2`), armado/confirmación de pedido para comprador (`RF3`) y listado + avance de estado de pedidos (`RF4`). Pipeline CI (`.github/workflows/`) configurado en el repositorio.
+## Estado actual (`#1`–`#6`)
+- **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`), catálogo + ABM de productos con stock (`RF2`), confirmación de pedidos con validación de stock (`RF3`), listado/cambio de estado de pedidos (`RF4`) y panel de ventas agregadas por producto y por mes (`RF5`), ESLint, Vitest y Supertest.
+- **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`), gestión/catálogo de productos (`RF2`), armado/confirmación de pedido para comprador (`RF3`), listado + avance de estado de pedidos (`RF4`) y panel de ventas responsive con filtros y línea de tiempo (Chart.js) para cooperativa (`RF5`). Pipeline CI (`.github/workflows/`) configurado en el repositorio.
 
 ## Datos de prueba (RF1)
 Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.seed.json` se guarda el hash bcrypt):
@@ -67,6 +67,14 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
   - `404 { error }`: pedido inexistente o perteneciente a otra cooperativa.
   - `401/403 { error }`: sin sesión o rol distinto de cooperativa.
 
+## Endpoint de ventas (`RF5`)
+- `GET /api/ventas/resumen` *(requiere rol `cooperativa`)*: devuelve las ventas de la cooperativa autenticada agregadas por producto y por mes (`AAAA-MM`).
+  - `200`: arreglo de filas con `{ mes, productoId, nombreProducto, cantidadVendida, totalVendido }`; `[]` si la cooperativa no registra ventas.
+  - Agrupa todos los pedidos confirmados (`recibido`, `preparado`, `entregado`), filtra estrictamente por el `cooperativaId` de la sesión y no expone `cooperativaId` ni `compradorId`.
+  - Orden: mes descendente, total vendido descendente y `productoId` ascendente.
+  - `401/403 { error }`: sin sesión o rol distinto de cooperativa.
+  - La agregación se resuelve en la capa tipada `api/data/ventas.datos.ts` (adaptación JSON del MVP; no hay motor SQL en el stack).
+
 ## Comandos disponibles en `/api`
 | Comando | Descripción |
 |---|---|
@@ -100,7 +108,17 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 
 > Requiere la API levantada (`cd api && npm run dev`) y `JWT_SECRETO` configurado en `api/.env`. El login usa cookie httpOnly (`credentials: 'include'`) y CORS con credenciales habilitado en la API.
 
-Rutas web (`RF1`–`RF4`): `/iniciar-sesion` (login) y `/` (inicio protegido: para `comprador`, catálogo con armado/confirmación de pedido y seguimiento de estado de sus pedidos; para `cooperativa`, gestión ABM de productos y listado de pedidos propios con botones para avanzar estado `recibido → preparado → entregado`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
+Rutas web (`RF1`–`RF5`): `/iniciar-sesion` (login) y `/` (inicio protegido: para `comprador`, catálogo con armado/confirmación de pedido y seguimiento de estado de sus pedidos; para `cooperativa`, gestión ABM de productos, panel de ventas por producto/mes y listado de pedidos propios con botones para avanzar estado `recibido → preparado → entregado`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
+
+## Panel de ventas (`RF5`)
+La vista de `cooperativa` incluye:
+- **Filtros combinables por producto, año y mes** resueltos en el cliente sobre la respuesta agregada de la API (sin cambios de contrato ni de endpoint).
+- **Indicadores**: total vendido, unidades vendidas, productos con ventas y meses con ventas.
+- **Línea de tiempo** con [Chart.js](https://www.chartjs.org/) 4 + `react-chartjs-2`: una serie por producto y tooltips con el monto del mes.
+- **Detalle mensual accesible** en tarjetas (mes, unidades y subtotal por producto), con estados de carga, error, sin ventas y sin resultados para los filtros elegidos.
+- **Responsive**: filtros en una columna y gráfico de altura fluida en mobile, sin desplazamiento horizontal.
+
+> Justificación de dependencias: se agregaron `chart.js` y `react-chartjs-2` (registro tree-shaking de solo los módulos usados) para el gráfico interactivo y responsivo. Impacto aproximado: +60 KB gzip en el bundle web; se evaluó un SVG propio y Recharts, pero Chart.js ofrece el mejor equilibrio entre tamaño, mantenimiento y accesibilidad. Registrado en `docs/bitacora.md`.
 
 ## Comandos disponibles en `/web`
 | Comando | Descripción |
@@ -134,7 +152,8 @@ DemoFeriaAndina/
 │   │   ├── features/sesion/    # Slice, thunks y servicio API de sesión (RF1)
 │   │   ├── features/productos/ # Slice, thunks y servicio API de productos (RF2)
 │   │   ├── features/pedidos/   # Slice, thunks y servicio API de pedidos (RF3–RF4)
-│   │   ├── componentes/        # Componentes UI (CSS Modules)
+│   │   ├── features/ventas/    # Slice, thunks y servicio API de ventas (RF5)
+│   │   ├── componentes/        # Componentes UI (CSS Modules), incluye ListadoPedidos (RF4) y PanelVentas (RF5)
 │   │   ├── paginas/            # Páginas/vistas
 │   │   ├── servicios/          # Cliente HTTP base (credentials: include)
 │   │   ├── estilos/            # Estilos globales

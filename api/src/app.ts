@@ -13,6 +13,7 @@ import { crearRutasPedidos } from './rutas/pedidos.rutas.js';
 import { crearRutasProductos } from './rutas/productos.rutas.js';
 import { crearRutasSalud } from './rutas/salud.rutas.js';
 import { crearRutasSesion } from './rutas/sesion.rutas.js';
+import { crearRutasVentas } from './rutas/ventas.rutas.js';
 
 export interface OpcionesApp {
   origenCors?: string;
@@ -44,6 +45,7 @@ export function crearApp(opciones: OpcionesApp = {}): Express {
   app.use('/api', crearRutasSesion({ repositorio, jwtSecreto, entorno }));
   app.use('/api', crearRutasProductos({ repositorio, jwtSecreto }));
   app.use('/api', crearRutasPedidos({ repositorio, jwtSecreto }));
+  app.use('/api', crearRutasVentas({ repositorio, jwtSecreto }));
 
   app.use(rutaNoEncontrada);
   app.use(manejadorErrores);

@@ -1,0 +1,256 @@
+.contenedor {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.estado {
+  margin: 0.5rem 0;
+  color: var(--color-texto);
+}
+
+.error {
+  margin: 0.5rem 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Filtros */
+.filtros {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-superficie);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+}
+
+.campo {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.etiqueta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-primario-oscuro);
+}
+
+.selector {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.selector:focus-visible,
+.botonLimpiar:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.botonLimpiar {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--color-primario);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-primario-oscuro);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.botonLimpiar:hover:enabled {
+  background: rgba(122, 75, 45, 0.08);
+}
+
+.botonLimpiar:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Estado sin resultados por filtros */
+.sinResultados {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 1px dashed var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-superficie);
+}
+
+.sinResultadosTitulo {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sinResultadosTexto {
+  margin: 0;
+  color: var(--color-texto);
+}
+
+/* Indicadores */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .indicadores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.indicador {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff, #fdf7ec);
+  min-width: 0;
+}
+
+.indicadorEtiqueta {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-primario-oscuro);
+}
+
+.indicadorValor {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-primario);
+  word-break: break-word;
+}
+
+/* Gráfico */
+.grafico {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: #fff;
+  min-width: 0;
+}
+
+.graficoLeyenda {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-primario-oscuro);
+}
+
+.lienzo {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: clamp(220px, 42vw, 320px);
+}
+
+/* Detalle por mes */
+.bloqueMes {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: #fff;
+  min-width: 0;
+}
+
+.cabeceraMes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-borde);
+  padding-bottom: 0.5rem;
+}
+
+@media (min-width: 600px) {
+  .cabeceraMes {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+
+.mesTitulo {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-primario-oscuro);
+}
+
+.totalMes {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  background: var(--color-superficie);
+  min-width: 0;
+}
+
+@media (min-width: 600px) {
+  .tarjeta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.productoNombre {
+  color: var(--color-texto);
+  word-break: break-word;
+}
+
+.metricas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.monto {
+  font-weight: 700;
+}

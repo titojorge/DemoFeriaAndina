@@ -19,6 +19,8 @@ tags:
     description: Catálogo público y ABM de productos con stock por cooperativa (RF2)
   - name: Pedidos
     description: Armado, consulta y cambio de estado de pedidos (RF3–RF4)
+  - name: Ventas
+    description: Panel de ventas agrupadas por producto y por mes para cooperativas (RF5)
 
 paths:
   /salud:
@@ -484,6 +486,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorRespuesta'
 
+  /ventas/resumen:
+    get:
+      tags:
+        - Ventas
+      summary: Obtiene el resumen de ventas por producto y por mes de la cooperativa autenticada
+      description: >-
+        Agrega los pedidos confirmados (recibido, preparado y entregado) pertenecientes
+        exclusivamente a la cooperativa de la sesión autenticada, agrupados por mes
+        (AAAA-MM) y producto. Devuelve 200 con [] si la cooperativa no registra ventas.
+      operationId: obtenerResumenVentas
+      security:
+        - cookieSesion: []
+      responses:
+        '200':
+          description: Ventas agregadas por producto y por mes (o [] si no hay ventas)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VentaProductoMes'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '403':
+          description: Rol sin permisos para consultar ventas de cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
 components:
   securitySchemes:
     cookieSesion:
@@ -759,3 +801,30 @@ components:
         actualizadoEn:
           type: string
           format: date-time
+
+    VentaProductoMes:
+      type: object
+      additionalProperties: false
+      required:
+        - mes
+        - productoId
+        - nombreProducto
+        - cantidadVendida
+        - totalVendido
+      properties:
+        mes:
+          type: string
+          pattern: '^\d{4}-\d{2}$'
+          example: '2026-12'
+          description: Mes de la venta en formato AAAA-MM (UTC a partir de creadoEn)
+        productoId:
+          type: integer
+          minimum: 1
+        nombreProducto:
+          type: string
+        cantidadVendida:
+          type: integer
+          minimum: 1
+        totalVendido:
+          type: number
+          minimum: 0

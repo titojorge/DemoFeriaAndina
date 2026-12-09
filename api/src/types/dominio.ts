@@ -167,3 +167,14 @@ export interface SesionJwtPayload {
   rol: RolUsuario;
   cooperativaId?: number;
 }
+
+/**
+ * Resumen de ventas agregado por producto y por mes para una cooperativa (RF5).
+ */
+export interface VentaProductoMes {
+  mes: string;
+  productoId: number;
+  nombreProducto: string;
+  cantidadVendida: number;
+  totalVendido: number;
+}
