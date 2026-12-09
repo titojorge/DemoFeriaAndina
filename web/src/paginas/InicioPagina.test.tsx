@@ -7,6 +7,8 @@ import pedidosReducer from '../features/pedidos/pedidosSlice';
 import productosReducer from '../features/productos/productosSlice';
 import * as productosApi from '../features/productos/servicios/productosApi';
 import sesionReducer, { type SesionState } from '../features/sesion/sesionSlice';
+import * as ventasApi from '../features/ventas/servicios/ventasApi';
+import ventasReducer from '../features/ventas/ventasSlice';
 import { InicioPagina } from './InicioPagina';
 
 vi.mock('../features/productos/servicios/productosApi', () => ({
@@ -16,9 +18,18 @@ vi.mock('../features/productos/servicios/productosApi', () => ({
   darDeBajaProductoApi: vi.fn(),
 }));
 
+vi.mock('../features/ventas/servicios/ventasApi', () => ({
+  obtenerResumenVentasApi: vi.fn(),
+}));
+
 function renderizarInicio(sesion: SesionState) {
   const store = configureStore({
-    reducer: { sesion: sesionReducer, productos: productosReducer, pedidos: pedidosReducer },
+    reducer: {
+      sesion: sesionReducer,
+      productos: productosReducer,
+      pedidos: pedidosReducer,
+      ventas: ventasReducer,
+    },
     preloadedState: { sesion },
   });
 
@@ -56,6 +67,7 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
       stock: 0,
       activo: false,
     });
+    vi.mocked(ventasApi.obtenerResumenVentasApi).mockResolvedValueOnce([]);
 
     renderizarInicio({
       usuario: {
@@ -73,7 +85,12 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
     expect(await screen.findByText('Vasija de cerámica')).toBeInTheDocument();
     expect(screen.getByText('Sin stock')).toBeInTheDocument();
     expect(productosApi.listarProductosApi).toHaveBeenCalledWith(1);
+    expect(ventasApi.obtenerResumenVentasApi).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('heading', { name: 'Agregar producto' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Panel de ventas por producto y por mes' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no registrás ventas.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Dar de baja Vasija de cerámica' }));
 
@@ -109,6 +126,10 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
 
     expect((await screen.findAllByText('Quinua orgánica 1 kg')).length).toBeGreaterThan(0);
     expect(productosApi.listarProductosApi).toHaveBeenCalledWith(undefined);
+    expect(ventasApi.obtenerResumenVentasApi).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('heading', { name: 'Panel de ventas por producto y por mes' }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Crear producto' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Editar/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Dar de baja/i })).not.toBeInTheDocument();

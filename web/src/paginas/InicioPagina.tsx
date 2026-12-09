@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { CatalogoProductos } from '../componentes/CatalogoProductos/CatalogoProductos';
+import { PanelVentas } from '../componentes/PanelVentas/PanelVentas';
 import { PedidoCarrito } from '../componentes/PedidoCarrito/PedidoCarrito';
 import { ProductoFormulario } from '../componentes/ProductoFormulario/ProductoFormulario';
 import {
@@ -11,6 +12,7 @@ import {
 } from '../features/productos/productosSlice';
 import type { Producto, ProductoEntrada } from '../features/productos/tipos';
 import { cerrarSesion } from '../features/sesion/sesionSlice';
+import { cargarResumenVentas } from '../features/ventas/ventasSlice';
 import estilos from './InicioPagina.module.css';
 
 export function InicioPagina() {
@@ -22,6 +24,11 @@ export function InicioPagina() {
     guardando,
     mensajeError: errorProductos,
   } = useAppSelector((state) => state.productos);
+  const {
+    items: ventas,
+    estado: estadoVentas,
+    mensajeError: errorVentas,
+  } = useAppSelector((state) => state.ventas);
 
   const [productoEnEdicion, setProductoEnEdicion] = useState<Producto | null>(null);
 
@@ -33,7 +40,10 @@ export function InicioPagina() {
       return;
     }
     void dispatch(cargarProductos(cooperativaFiltro));
-  }, [dispatch, usuario, cooperativaFiltro]);
+    if (esCooperativa) {
+      void dispatch(cargarResumenVentas());
+    }
+  }, [dispatch, usuario, cooperativaFiltro, esCooperativa]);
 
   if (!usuario) {
     return null;
@@ -136,6 +146,19 @@ export function InicioPagina() {
 
           {!esCooperativa ? <PedidoCarrito productos={productos} /> : null}
         </section>
+
+        {esCooperativa ? (
+          <section className={estilos.seccionProductos} aria-labelledby="titulo-ventas">
+            <h2 id="titulo-ventas" className={estilos.tituloSeccion}>
+              Panel de ventas por producto y por mes
+            </h2>
+            <PanelVentas
+              ventas={ventas}
+              cargando={estadoVentas === 'cargando' || estadoVentas === 'inicial'}
+              mensajeError={errorVentas}
+            />
+          </section>
+        ) : null}
       </section>
     </main>
   );

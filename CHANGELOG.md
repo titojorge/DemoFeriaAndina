@@ -9,9 +9,16 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 - Endpoint de confirmación de pedido en `api/` (ruta/controlador/servicio/validación) con middleware de rol `comprador` y creación atómica en `api/data/pedidos.datos.ts`: valida referencias y stock, crea pedido en estado `recibido` con snapshot/total calculado en servidor y descuenta stock; ante `409` no crea pedido ni modifica stock (#4).
 - Flujo mínimo de armado/confirmación de pedido para comprador en `web/` (slice Redux, cliente API y componente `PedidoCarrito`) integrado en la página de inicio (#4).
 - Pruebas de integración API para RF3 con casos borde (401/403, validaciones 400, referencias inválidas, stock insuficiente/stock 0, límite cantidad==stock, atomicidad multi-item y producto inactivo) (#4).
+- Contrato OpenAPI de ventas RF5 en `docs/openapi.yaml` (`GET /api/ventas/resumen` y esquema `VentaProductoMes`) (#6).
+- Endpoint `GET /api/ventas/resumen` en `api/` (ruta/controlador/servicio/datos) con middleware de rol `cooperativa` y agregación tipada en `api/data/ventas.datos.ts` por producto y mes (`AAAA-MM`), con aislamiento estricto por `cooperativaId`, `200 []` sin ventas y solo los campos consumidos por el frontend (#6).
+- Panel de ventas responsive en `web/` (`ventasSlice`, `ventasApi`, componente `PanelVentas` con CSS Modules) integrado en `InicioPagina` únicamente para `cooperativa`, con estados de carga, error y vacío (#6).
+- Pruebas de integración API para RF5 (401/403, estado vacío, agrupación por producto/mes, aislamiento entre cooperativas, conservación de ventas históricas e integración con `POST /api/pedidos`) y pruebas web del slice y del panel (#6).
+- Panel de ventas enriquecido en `web/` con filtros combinables por producto, año y mes, indicadores (total vendido, unidades, productos y meses) y línea de tiempo interactiva con Chart.js + `react-chartjs-2`, manteniendo el detalle mensual accesible (#6).
 
 ### Changed
 - `README.md` actualizado con estado, endpoint y flujo web de RF3 (#4).
+- `README.md` y `docs/bitacora.md` actualizados con el contrato, la agregación y el panel responsive de RF5 (#6).
+- `web/` incorpora las dependencias `chart.js` y `react-chartjs-2` para la línea de tiempo del panel de ventas (#6).
 
 ## [0.3.0] - 2026-12-09
 
