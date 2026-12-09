@@ -18,7 +18,7 @@ tags:
   - name: Productos
     description: Catálogo público y ABM de productos con stock por cooperativa (RF2)
   - name: Pedidos
-    description: Armado y confirmación de pedidos por comprador (RF3)
+    description: Armado, consulta y cambio de estado de pedidos (RF3–RF4)
   - name: Ventas
     description: Panel de ventas agrupadas por producto y por mes para cooperativas (RF5)
 
@@ -332,6 +332,39 @@ paths:
                 $ref: '#/components/schemas/ErrorRespuesta'
 
   /pedidos:
+    get:
+      tags:
+        - Pedidos
+      summary: Lista los pedidos visibles según el rol autenticado
+      description: >-
+        Devuelve únicamente los pedidos de la cooperativa autenticada (rol cooperativa)
+        o los pedidos creados por el comprador autenticado (rol comprador), ordenados
+        del más reciente al más antiguo. Responde 200 con [] cuando no existen pedidos.
+      operationId: listarPedidos
+      security:
+        - cookieSesion: []
+      responses:
+        '200':
+          description: Lista de pedidos del usuario autenticado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pedido'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
     post:
       tags:
         - Pedidos
@@ -378,6 +411,70 @@ paths:
                 $ref: '#/components/schemas/ErrorRespuesta'
         '409':
           description: Stock insuficiente para uno o más productos; no se crea pedido ni se modifica stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+
+  /pedidos/{id}/estado:
+    patch:
+      tags:
+        - Pedidos
+      summary: Cambia el estado de un pedido de la cooperativa autenticada
+      description: >-
+        Solo permite avanzar en el orden estricto recibido -> preparado -> entregado.
+        Registra la nueva fecha y hora en actualizadoEn. Si el pedido no existe o
+        pertenece a otra cooperativa responde 404.
+      operationId: cambiarEstadoPedido
+      security:
+        - cookieSesion: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador numérico del pedido
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambiarEstadoPedidoSolicitud'
+      responses:
+        '200':
+          description: Estado actualizado con fecha y hora registradas en actualizadoEn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: Parámetro de ruta inválido, cuerpo inválido o transición de estado no permitida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '403':
+          description: Rol sin permisos para cambiar estados de pedidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '404':
+          description: Pedido inexistente o perteneciente a otra cooperativa
           content:
             application/json:
               schema:
@@ -635,6 +732,15 @@ components:
         - recibido
         - preparado
         - entregado
+
+    CambiarEstadoPedidoSolicitud:
+      type: object
+      additionalProperties: false
+      required:
+        - estado
+      properties:
+        estado:
+          $ref: '#/components/schemas/EstadoPedido'
 
     ItemPedido:
       type: object

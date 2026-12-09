@@ -4,12 +4,19 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import pedidosReducer from '../features/pedidos/pedidosSlice';
+import * as pedidosApi from '../features/pedidos/servicios/pedidosApi';
 import productosReducer from '../features/productos/productosSlice';
 import * as productosApi from '../features/productos/servicios/productosApi';
 import sesionReducer, { type SesionState } from '../features/sesion/sesionSlice';
 import * as ventasApi from '../features/ventas/servicios/ventasApi';
 import ventasReducer from '../features/ventas/ventasSlice';
 import { InicioPagina } from './InicioPagina';
+
+vi.mock('../features/pedidos/servicios/pedidosApi', () => ({
+  listarPedidosApi: vi.fn(),
+  confirmarPedidoApi: vi.fn(),
+  cambiarEstadoPedidoApi: vi.fn(),
+}));
 
 vi.mock('../features/productos/servicios/productosApi', () => ({
   listarProductosApi: vi.fn(),
@@ -43,6 +50,8 @@ function renderizarInicio(sesion: SesionState) {
 describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(pedidosApi.listarPedidosApi).mockResolvedValue([]);
+    vi.mocked(ventasApi.obtenerResumenVentasApi).mockResolvedValue([]);
   });
 
   it('para cooperativa muestra formulario ABM, edita y da de baja productos', async () => {
@@ -133,5 +142,67 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
     expect(screen.queryByRole('button', { name: 'Crear producto' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Editar/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Dar de baja/i })).not.toBeInTheDocument();
+  });
+
+  it('para cooperativa lista pedidos recibidos y actualiza su estado al avanzar (RF4)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(productosApi.listarProductosApi).mockResolvedValueOnce([]);
+    vi.mocked(pedidosApi.listarPedidosApi).mockResolvedValueOnce([
+      {
+        id: 1,
+        cooperativaId: 1,
+        compradorId: 3,
+        estado: 'recibido',
+        items: [
+          {
+            productoId: 1,
+            nombreProducto: 'Poncho de llama',
+            cantidad: 1,
+            precioUnitario: 45000,
+          },
+        ],
+        total: 45000,
+        creadoEn: '2026-12-01T14:00:00.000Z',
+        actualizadoEn: '2026-12-01T14:00:00.000Z',
+      },
+    ]);
+    vi.mocked(pedidosApi.cambiarEstadoPedidoApi).mockResolvedValueOnce({
+      id: 1,
+      cooperativaId: 1,
+      compradorId: 3,
+      estado: 'preparado',
+      items: [
+        {
+          productoId: 1,
+          nombreProducto: 'Poncho de llama',
+          cantidad: 1,
+          precioUnitario: 45000,
+        },
+      ],
+      total: 45000,
+      creadoEn: '2026-12-01T14:00:00.000Z',
+      actualizadoEn: '2026-12-09T12:00:00.000Z',
+    });
+
+    renderizarInicio({
+      usuario: {
+        id: 1,
+        nombre: 'Rosa Vilte',
+        email: 'rosa@manosquebrada.demo',
+        rol: 'cooperativa',
+        cooperativaId: 1,
+      },
+      estado: 'autenticado',
+      mensajeError: null,
+      sesionVerificada: true,
+    });
+
+    expect(await screen.findByText('Pedido #1')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Marcar como preparado pedido 1' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('preparado')).toBeInTheDocument();
+    });
+    expect(pedidosApi.cambiarEstadoPedidoApi).toHaveBeenCalledWith(1, { estado: 'preparado' });
   });
 });

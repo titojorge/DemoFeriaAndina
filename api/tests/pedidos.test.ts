@@ -258,3 +258,188 @@ describe('RF3 · Armado y confirmación de pedido validando stock', () => {
     expect(despues.productos).toEqual(antes.productos);
   });
 });
+
+describe('RF4 · Listado y cambio de estado del pedido', () => {
+  let directorioTemporal = '';
+  let rutaDatosPrueba = '';
+
+  beforeEach(async () => {
+    directorioTemporal = await mkdtemp(path.join(os.tmpdir(), 'feria-andina-rf4-'));
+    rutaDatosPrueba = path.join(directorioTemporal, 'feria.json');
+    const repositorio = crearRepositorioJson(rutaDatosPrueba, RUTA_SEMILLA_POR_DEFECTO);
+    await repositorio.inicializar();
+  });
+
+  afterEach(async () => {
+    if (directorioTemporal) {
+      await rm(directorioTemporal, { recursive: true, force: true });
+    }
+  });
+
+  function crearAppConSemilla() {
+    const repositorio = crearRepositorioJson(rutaDatosPrueba, RUTA_SEMILLA_POR_DEFECTO);
+    return {
+      repositorio,
+      app: crearApp({ repositorio, jwtSecreto: JWT_SECRETO_PRUEBA, entorno: 'test' }),
+    };
+  }
+
+  it('GET /api/pedidos devuelve solo pedidos propios para cooperativa, [] si no tiene y pedidos propios para comprador', async () => {
+    const { app } = crearAppConSemilla();
+    const cookieCoop1 = await iniciarSesionComo(app, 'rosa@manosquebrada.demo', 'demo-cooperativa-1');
+    const cookieCoop2 = await iniciarSesionComo(app, 'carmen@tejedoraspuna.demo', 'demo-cooperativa-2');
+    const cookieComprador = await iniciarSesionComo(app, 'martin@comprador.demo', 'demo-comprador-1');
+
+    const resCoop1 = await request(app).get('/api/pedidos').set('Cookie', cookieCoop1);
+    expect(resCoop1.status).toBe(200);
+    expect(resCoop1.body).toHaveLength(3);
+    expect(resCoop1.body.every((p: { cooperativaId: number }) => p.cooperativaId === 1)).toBe(true);
+
+    const resCoop2 = await request(app).get('/api/pedidos').set('Cookie', cookieCoop2);
+    expect(resCoop2.status).toBe(200);
+    expect(resCoop2.body).toEqual([]);
+
+    const resComprador = await request(app).get('/api/pedidos').set('Cookie', cookieComprador);
+    expect(resComprador.status).toBe(200);
+    expect(resComprador.body).toHaveLength(3);
+    expect(resComprador.body.every((p: { compradorId: number }) => p.compradorId === 3)).toBe(true);
+
+    const sinSesion = await request(app).get('/api/pedidos');
+    expect(sinSesion.status).toBe(401);
+  });
+
+  it('avanza estado en orden estricto recibido -> preparado -> entregado y registra nueva fecha y hora', async () => {
+    const { app, repositorio } = crearAppConSemilla();
+    const cookieCoop1 = await iniciarSesionComo(app, 'rosa@manosquebrada.demo', 'demo-cooperativa-1');
+    const inicial = (await repositorio.leer()).pedidos.find((p) => p.id === 1);
+    expect(inicial?.estado).toBe('recibido');
+
+    const aPreparado = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Cookie', cookieCoop1)
+      .send({ estado: 'preparado' });
+
+    expect(aPreparado.status).toBe(200);
+    expect(aPreparado.body.estado).toBe('preparado');
+    expect(Number.isNaN(Date.parse(aPreparado.body.actualizadoEn))).toBe(false);
+    expect(aPreparado.body.actualizadoEn).not.toBe(inicial?.actualizadoEn);
+
+    const aEntregado = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Cookie', cookieCoop1)
+      .send({ estado: 'entregado' });
+
+    expect(aEntregado.status).toBe(200);
+    expect(aEntregado.body.estado).toBe('entregado');
+    expect(Date.parse(aEntregado.body.actualizadoEn)).toBeGreaterThanOrEqual(
+      Date.parse(aPreparado.body.actualizadoEn),
+    );
+  });
+
+  it('rechaza con 400 cualquier transición fuera de orden y no altera el pedido', async () => {
+    const { app, repositorio } = crearAppConSemilla();
+    const cookieCoop1 = await iniciarSesionComo(app, 'rosa@manosquebrada.demo', 'demo-cooperativa-1');
+    const antes = await repositorio.leer();
+
+    // Pedido 1 (recibido): no puede saltar a entregado ni repetir recibido
+    const salto = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Cookie', cookieCoop1)
+      .send({ estado: 'entregado' });
+    expect(salto.status).toBe(400);
+    expect(typeof salto.body.error).toBe('string');
+
+    const repetido = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Cookie', cookieCoop1)
+      .send({ estado: 'recibido' });
+    expect(repetido.status).toBe(400);
+
+    // Pedido 2 (preparado): no puede retroceder a recibido ni repetir preparado
+    const retroceso = await request(app)
+      .patch('/api/pedidos/2/estado')
+      .set('Cookie', cookieCoop1)
+      .send({ estado: 'recibido' });
+    expect(retroceso.status).toBe(400);
+
+    // Pedido 3 (entregado): no puede cambiar a ningún estado
+    const desdeEntregado = await request(app)
+      .patch('/api/pedidos/3/estado')
+      .set('Cookie', cookieCoop1)
+      .send({ estado: 'preparado' });
+    expect(desdeEntregado.status).toBe(400);
+
+    const despues = await repositorio.leer();
+    expect(despues.pedidos).toEqual(antes.pedidos);
+  });
+
+  it('rechaza con 400 parámetros :id o cuerpos inválidos', async () => {
+    const { app } = crearAppConSemilla();
+    const cookieCoop1 = await iniciarSesionComo(app, 'rosa@manosquebrada.demo', 'demo-cooperativa-1');
+
+    for (const idInvalido of ['abc', '0', '-1', '1.5']) {
+      const res = await request(app)
+        .patch(`/api/pedidos/${idInvalido}/estado`)
+        .set('Cookie', cookieCoop1)
+        .send({ estado: 'preparado' });
+      expect(res.status).toBe(400);
+      expect(typeof res.body.error).toBe('string');
+    }
+
+    const cuerposInvalidos: Array<Record<string, unknown>> = [
+      {},
+      { estado: 'cancelado' },
+      { estado: 123 },
+      { estado: 'preparado', extra: true },
+    ];
+    for (const cuerpo of cuerposInvalidos) {
+      const res = await request(app)
+        .patch('/api/pedidos/1/estado')
+        .set('Cookie', cookieCoop1)
+        .send(cuerpo);
+      expect(res.status).toBe(400);
+      expect(typeof res.body.error).toBe('string');
+    }
+  });
+
+  it('responde 404 si el pedido no existe o pertenece a otra cooperativa (aislamiento)', async () => {
+    const { app, repositorio } = crearAppConSemilla();
+    const cookieCoop1 = await iniciarSesionComo(app, 'rosa@manosquebrada.demo', 'demo-cooperativa-1');
+    const cookieCoop2 = await iniciarSesionComo(app, 'carmen@tejedoraspuna.demo', 'demo-cooperativa-2');
+    const antes = await repositorio.leer();
+
+    const inexistente = await request(app)
+      .patch('/api/pedidos/999/estado')
+      .set('Cookie', cookieCoop1)
+      .send({ estado: 'preparado' });
+    expect(inexistente.status).toBe(404);
+    expect(inexistente.body).toEqual({ error: 'Pedido no encontrado' });
+
+    const deOtraCooperativa = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Cookie', cookieCoop2)
+      .send({ estado: 'preparado' });
+    expect(deOtraCooperativa.status).toBe(404);
+    expect(deOtraCooperativa.body).toEqual({ error: 'Pedido no encontrado' });
+
+    const despues = await repositorio.leer();
+    expect(despues.pedidos).toEqual(antes.pedidos);
+  });
+
+  it('responde 401 sin sesión y 403 si un comprador intenta cambiar el estado', async () => {
+    const { app } = crearAppConSemilla();
+    const cookieComprador = await iniciarSesionComo(app, 'martin@comprador.demo', 'demo-comprador-1');
+
+    const sinSesion = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .send({ estado: 'preparado' });
+    expect(sinSesion.status).toBe(401);
+
+    const comoComprador = await request(app)
+      .patch('/api/pedidos/1/estado')
+      .set('Cookie', cookieComprador)
+      .send({ estado: 'preparado' });
+    expect(comoComprador.status).toBe(403);
+    expect(typeof comoComprador.body.error).toBe('string');
+  });
+});

@@ -1,5 +1,12 @@
 import { ErrorHttp } from '../middlewares/manejadorErrores.js';
-import type { CrearPedidoSolicitud, ItemPedidoSolicitud } from '../types/dominio.js';
+import type {
+  CambiarEstadoPedidoSolicitud,
+  CrearPedidoSolicitud,
+  EstadoPedido,
+  ItemPedidoSolicitud,
+} from '../types/dominio.js';
+
+const ESTADOS_PEDIDO_VALIDOS = new Set<EstadoPedido>(['recibido', 'preparado', 'entregado']);
 
 function esEnteroPositivoSeguro(valor: unknown): valor is number {
   return typeof valor === 'number' && Number.isInteger(valor) && Number.isSafeInteger(valor) && valor > 0;
@@ -63,5 +70,49 @@ export function validarCrearPedido(cuerpo: unknown): CrearPedidoSolicitud {
   return {
     cooperativaId: registro.cooperativaId,
     items,
+  };
+}
+
+/**
+ * Valida el parámetro de ruta :id para endpoints de pedidos (RF4).
+ */
+export function validarIdPedido(valor: unknown): number {
+  if (typeof valor !== 'string' || !/^\d+$/.test(valor.trim())) {
+    throw new ErrorHttp(400, 'El identificador de pedido debe ser un entero positivo');
+  }
+
+  const numero = Number(valor.trim());
+  if (!esEnteroPositivoSeguro(numero)) {
+    throw new ErrorHttp(400, 'El identificador de pedido debe ser un entero positivo');
+  }
+
+  return numero;
+}
+
+/**
+ * Valida el cuerpo JSON para cambiar el estado de un pedido (RF4).
+ */
+export function validarCambiarEstadoPedido(cuerpo: unknown): CambiarEstadoPedidoSolicitud {
+  if (typeof cuerpo !== 'object' || cuerpo === null || Array.isArray(cuerpo)) {
+    throw new ErrorHttp(400, 'El cuerpo de la solicitud debe ser un objeto JSON válido');
+  }
+
+  const registro = cuerpo as Record<string, unknown>;
+  const clavesPermitidas = new Set(['estado']);
+  for (const clave of Object.keys(registro)) {
+    if (!clavesPermitidas.has(clave)) {
+      throw new ErrorHttp(400, `El campo "${clave}" no está permitido`);
+    }
+  }
+
+  if (
+    typeof registro.estado !== 'string' ||
+    !ESTADOS_PEDIDO_VALIDOS.has(registro.estado as EstadoPedido)
+  ) {
+    throw new ErrorHttp(400, 'El campo estado debe ser recibido, preparado o entregado');
+  }
+
+  return {
+    estado: registro.estado as EstadoPedido,
   };
 }
