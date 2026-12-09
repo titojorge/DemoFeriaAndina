@@ -10,13 +10,15 @@ export interface ListadoPedidosProps {
   onCambiarEstado: (pedidoId: number, nuevoEstado: EstadoPedido) => void;
 }
 
-const SIGUIENTE_ESTADO: Readonly<Record<EstadoPedido, EstadoPedido | null>> = {
+type SiguienteEstado = 'preparado' | 'entregado';
+
+const SIGUIENTE_ESTADO: Readonly<Record<EstadoPedido, SiguienteEstado | null>> = {
   recibido: 'preparado',
   preparado: 'entregado',
   entregado: null,
 };
 
-const ETIQUETA_ACCION: Readonly<Record<'preparado' | 'entregado', string>> = {
+const ETIQUETA_ACCION: Readonly<Record<SiguienteEstado, string>> = {
   preparado: 'Marcar como preparado',
   entregado: 'Marcar como entregado',
 };
@@ -87,7 +89,7 @@ export function ListadoPedidos({
 
                 <ul className={estilos.items}>
                   {pedido.items.map((item) => (
-                    <li key={`${pedido.id}-${item.productoId}`}>
+                    <li key={`${String(pedido.id)}-${String(item.productoId)}`}>
                       {item.nombreProducto} × {item.cantidad} ({formateadorMoneda.format(item.precioUnitario)})
                     </li>
                   ))}
@@ -108,7 +110,7 @@ export function ListadoPedidos({
                       type="button"
                       className={estilos.botonAccion}
                       disabled={estaActualizando}
-                      aria-label={`${ETIQUETA_ACCION[siguienteEstado]} pedido ${pedido.id}`}
+                      aria-label={`${ETIQUETA_ACCION[siguienteEstado]} pedido ${String(pedido.id)}`}
                       onClick={() => {
                         onCambiarEstado(pedido.id, siguienteEstado);
                       }}

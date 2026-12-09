@@ -42,7 +42,7 @@ function obtenerMensajeError(error: unknown, respaldo: string): string {
 
 export const cargarPedidos = createAsyncThunk<
   Pedido[],
-  void,
+  undefined,
   { rejectValue: string }
 >('pedidos/cargar', async (_arg, { rejectWithValue }) => {
   try {

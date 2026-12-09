@@ -20,7 +20,7 @@ export async function cambiarEstadoPedidoApi(
   id: number,
   solicitud: CambiarEstadoPedidoSolicitud,
 ): Promise<Pedido> {
-  return solicitarJson<Pedido>(`/pedidos/${id}/estado`, {
+  return solicitarJson<Pedido>(`/pedidos/${String(id)}/estado`, {
     method: 'PATCH',
     body: JSON.stringify(solicitud),
   });
