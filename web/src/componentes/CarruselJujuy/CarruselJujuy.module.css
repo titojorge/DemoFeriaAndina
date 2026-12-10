@@ -1,0 +1,152 @@
+.carrusel {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.encabezado {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primario-oscuro);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--color-primario);
+}
+
+.marco {
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #efe5d2;
+}
+
+.ventana {
+  overflow: hidden;
+}
+
+.pista {
+  display: flex;
+  transition: transform 420ms ease;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pista {
+    transition: none;
+  }
+}
+
+.diapositiva {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: #e7dcc7;
+}
+
+@media (min-width: 900px) {
+  .imagen {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+.pieImagen {
+  padding: 0.8rem 0.9rem;
+  border-top: 1px solid var(--color-borde);
+  background: #fffaf0;
+}
+
+.lugar {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-primario-oscuro);
+}
+
+.descripcion {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  color: var(--color-texto);
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.botonControl {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--color-primario);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-primario);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botonControl:hover {
+  background: rgba(122, 75, 45, 0.08);
+}
+
+.botonControl:focus-visible,
+.indicador:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.contador {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primario-oscuro);
+}
+
+.indicadores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.indicador {
+  width: 0.9rem;
+  height: 0.9rem;
+  padding: 0;
+  border: 1px solid var(--color-primario);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.indicadorActivo {
+  background: var(--color-primario);
+}
+
+.notaMovimiento {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.84rem;
+  color: #5b5345;
+}

@@ -1,0 +1,121 @@
+.encabezado {
+  border-bottom: 1px solid var(--color-borde);
+  background: #efe5d2;
+}
+
+.contenido {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .contenido {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+}
+
+.marcaBloque {
+  min-width: 0;
+}
+
+.marca {
+  margin: 0;
+  color: var(--color-primario);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.contexto {
+  margin: 0.2rem 0 0;
+  color: var(--color-primario-oscuro);
+  font-size: 0.9rem;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--color-primario-oscuro);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enlace:hover {
+  background: rgba(122, 75, 45, 0.08);
+}
+
+.enlace:focus-visible,
+.botonSalir:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.enlaceActivo {
+  border-color: var(--color-borde);
+  background: var(--color-superficie);
+  color: var(--color-primario);
+}
+
+.usuarioBloque {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .usuarioBloque {
+    justify-self: end;
+  }
+}
+
+.usuario {
+  margin: 0;
+  display: grid;
+  gap: 0.05rem;
+}
+
+.usuarioNombre {
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.usuarioRol {
+  font-size: 0.82rem;
+  color: var(--color-primario-oscuro);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.usuarioInvitado {
+  margin: 0;
+  color: var(--color-primario-oscuro);
+  font-weight: 600;
+}
+
+.botonSalir {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-primario);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-primario);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botonSalir:hover {
+  background: rgba(122, 75, 45, 0.08);
+}

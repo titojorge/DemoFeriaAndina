@@ -40,5 +40,10 @@ Definidos en [AGENTS.md](../AGENTS.md) y en `api/package.json` / `web/package.js
 | Cubrir solo el camino feliz y omitir casos borde de sesión/validación | Listar bordes antes de testear (skill de ciclo) y agregar tests de integración (400/401, token inválido/expirado, payload inconsistente) |
 | Olvidar actualizar versionado/changelog SemVer tras fixes y cambios reales | Revisar `CHANGELOG.md` contra commits de la rama y mantener `Unreleased`/versiones (`0.x.y`) coherentes |
 
+## 6. UI web (navegación y carrusel)
+- **Rutas por rol (web):** cooperativa `/cooperativa/productos|pedidos|ventas`; comprador `/comprador/catalogo|pedidos`; `/` y `/iniciar-sesion` redirigen según sesión/rol.
+- **Carrusel login:** componente `web/src/componentes/CarruselJujuy/` usa imágenes locales en `web/public/` (rutas `/archivo.png`), autoplay continuo con transición slide, controles/indicadores manuales y desactivación por `prefers-reduced-motion`.
+- **Regla visual:** al tocar estilos, reutilizar tokens de `web/src/estilos/global.css` y evitar hex hardcodeados nuevos.
+
 ## 5. Cuándo no conviene usar la IA
 - *(Registrar casos reales del equipo donde hacerlo manual resultó más rápido o confiable que iterar con la IA).*

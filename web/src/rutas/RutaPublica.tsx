@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAppSelector } from '../app/hooks';
+import { obtenerRutaPorDefecto } from './rutasPorRol';
 
 export function RutaPublica() {
   const { usuario, estado, sesionVerificada } = useAppSelector((state) => state.sesion);
@@ -13,7 +14,7 @@ export function RutaPublica() {
   }
 
   if (usuario) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={obtenerRutaPorDefecto(usuario.rol)} replace />;
   }
 
   return <Outlet />;

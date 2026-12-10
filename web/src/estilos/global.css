@@ -6,6 +6,8 @@
   --color-primario-oscuro: #5f3921;
   --color-borde: #d8cbb4;
   --color-error: #9b2c2c;
+  --color-exito: #2f6a4a;
+  --color-exito-fondo: #edf6f0;
   --radio: 10px;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: var(--color-texto);
@@ -27,6 +29,11 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
+}
+
+a {
+  color: inherit;
 }
