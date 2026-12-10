@@ -6,8 +6,8 @@
 1. **Skill `ciclo-historia-usuario`** ([SKILL.md](../.agents/skills/ciclo-historia-usuario/SKILL.md) y [prompts-arranque.md](../.agents/skills/ciclo-historia-usuario/assets/prompts-arranque.md)) — ejecuta las 5 fases (`Diseño → Código → Tests → Docs → Review y CI`) con checkpoints obligatorios.
 2. **Skill `debug-error`** ([SKILL.md](../.agents/skills/debug-error/SKILL.md)) — diagnóstico por stack trace, causa raíz, fix mínimo y test de regresión.
 3. **Skill `describir-pr`** ([SKILL.md](../.agents/skills/describir-pr/SKILL.md)) — redacta la descripción del PR (qué cambia, por qué, cómo probarlo, riesgos).
-4. *(Pendiente: agregar a medida que el equipo adopte más prompts/skills efectivos).*
-5. *(Pendiente)*
+4. **Skill `diseño-ui-feria-andina`** ([SKILL.md](../.agents/skills/diseño-ui-feria-andina/SKILL.md)) — Analiza y propone UI/UX que sean compatibles con la estetica definida de feria andina.
+5. **Prompt `Sos un dev senior con experiencia en testing y QA, necesito que me listes casos bordes no contemplados en el desarrollo de la fase 2 actual de @ciclo-historia-usuario, y categorizalos dependiendo del nivel de urgencia e importancia, ejecuta modo plan`** — lista los casos bordes no contemplados en el desarrollo del codigo de la fase 2 de `ciclo-historia-usuario`.
 
 ## 2. Comandos del proyecto (scripts de `npm`)
 Definidos en [AGENTS.md](../AGENTS.md) y en `api/package.json` / `web/package.json`:
@@ -40,10 +40,8 @@ Definidos en [AGENTS.md](../AGENTS.md) y en `api/package.json` / `web/package.js
 | Cubrir solo el camino feliz y omitir casos borde de sesión/validación | Listar bordes antes de testear (skill de ciclo) y agregar tests de integración (400/401, token inválido/expirado, payload inconsistente) |
 | Olvidar actualizar versionado/changelog SemVer tras fixes y cambios reales | Revisar `CHANGELOG.md` contra commits de la rama y mantener `Unreleased`/versiones (`0.x.y`) coherentes |
 
-## 6. UI web (navegación y carrusel)
-- **Rutas por rol (web):** cooperativa `/cooperativa/productos|pedidos|ventas`; comprador `/comprador/catalogo|pedidos`; `/` y `/iniciar-sesion` redirigen según sesión/rol.
-- **Carrusel login:** componente `web/src/componentes/CarruselJujuy/` usa imágenes locales en `web/public/` (rutas `/archivo.png`), autoplay continuo con transición slide, controles/indicadores manuales y desactivación por `prefers-reduced-motion`.
-- **Regla visual:** al tocar estilos, reutilizar tokens de `web/src/estilos/global.css` y evitar hex hardcodeados nuevos.
-
 ## 5. Cuándo no conviene usar la IA
-- *(Registrar casos reales del equipo donde hacerlo manual resultó más rápido o confiable que iterar con la IA).*
+- Al crear un PR en Github. La pagina de Github te ofrece una interfaz intuitiva para realizar el PR de manera rapida.
+- Al testear el funcionamiento de la pagina web funcional. Es mejor inicializar el servidor /api y /web y uno mismo revisar que el flujo de las funcionalidades funcionen correctamente.
+- Toma de decisiones del contrato de endpoints `docs/openapi.yaml` y de respuestas a errores.
+- Manejo de tableros en Github Projects.
