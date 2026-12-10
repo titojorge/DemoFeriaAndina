@@ -2,6 +2,17 @@
 
 Plataforma web para la cooperativa **Manos de la Quebrada** (y otras cooperativas de la feria) que permite gestionar catálogo, stock, pedidos con validación de inventario, seguimiento de estados y panel de ventas.
 
+## Demo técnica en video
+
+[![Ver demo técnica de Feria Andina en YouTube](https://img.youtube.com/vi/AtVP-uXWVIc/hqdefault.jpg)](https://youtu.be/AtVP-uXWVIc)
+
+▶️ **[Ver demo completa en YouTube (02:08)](https://youtu.be/AtVP-uXWVIc)**
+
+- `00:00` — Presentación, arquitectura (`/api` + OpenAPI + `/web`) y pipeline CI *(Fabián Choque)*
+- `00:25` — RF2 Catálogo con stock y RF5 Panel de ventas con Chart.js *(Jorge Zoto)*
+- `00:51` — RF1 Login por rol (`httpOnly`), interfaz por rol y RF3 Pedidos validando stock *(Lucas Ramos)*
+- `01:13` — RF4 Cambio de estado, aislamiento, vista móvil, decisión JSON e impacto de IA *(Darío Mamani)*
+
 ## Estado actual (`#1`–`#6`)
 - **Backend (`/api`):** Express, TypeScript estricto, persistencia en archivos JSON (`api/data/`), autenticación JWT por cookie (`RF1`), catálogo + ABM de productos con stock (`RF2`), confirmación de pedidos con validación de stock (`RF3`), listado/cambio de estado de pedidos (`RF4`) y panel de ventas agregadas por producto y por mes (`RF5`), ESLint, Vitest y Supertest.
 - **Frontend (`/web`):** React + TypeScript + Redux Toolkit + CSS Modules, login funcional (`RF1`), gestión/catálogo de productos (`RF2`), armado/confirmación de pedido para comprador (`RF3`), listado + avance de estado de pedidos (`RF4`) y panel de ventas responsive con filtros y línea de tiempo (Chart.js) para cooperativa (`RF5`). Pipeline CI (`.github/workflows/`) configurado en el repositorio.
@@ -108,7 +119,10 @@ Usuarios de demo (clave en texto plano solo para pruebas; en `api/data/feria.see
 
 > Requiere la API levantada (`cd api && npm run dev`) y `JWT_SECRETO` configurado en `api/.env`. El login usa cookie httpOnly (`credentials: 'include'`) y CORS con credenciales habilitado en la API.
 
-Rutas web (`RF1`–`RF5`): `/iniciar-sesion` (login) y `/` (inicio protegido: para `comprador`, catálogo con armado/confirmación de pedido y seguimiento de estado de sus pedidos; para `cooperativa`, gestión ABM de productos, panel de ventas por producto/mes y listado de pedidos propios con botones para avanzar estado `recibido → preparado → entregado`). Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
+Rutas web (`RF1`–`RF5`): `/iniciar-sesion` (login con carrusel de paisajes de Jujuy) y rutas protegidas separadas por rol con barra de navegación común:
+- **Cooperativa:** `/cooperativa/productos` (ABM de productos con stock), `/cooperativa/pedidos` (listado y avance de estado `recibido → preparado → entregado`) y `/cooperativa/ventas` (panel de ventas por producto y mes con Chart.js y filtros).
+- **Comprador:** `/comprador/catalogo` (catálogo general y armado/confirmación de pedido) y `/comprador/pedidos` (seguimiento de pedidos propios en solo lectura).
+- Las rutas desconocidas muestran una página 404 con opción para volver al inicio.
 
 ## Panel de ventas (`RF5`)
 La vista de `cooperativa` incluye:
@@ -132,7 +146,7 @@ La vista de `cooperativa` incluye:
 ## Estructura actual del repositorio
 ```text
 DemoFeriaAndina/
-├── .agents/skills/             # Skills del equipo (ciclo-historia-usuario)
+├── .agents/skills/             # Skills del equipo (ciclo-historia-usuario, diseno-ui-feria-andina, describir-pr)
 ├── api/
 │   ├── data/                   # Capa de persistencia JSON y datos semilla
 │   ├── src/
