@@ -1,42 +1,53 @@
 .contenedor {
-  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
   padding: 1rem;
-  border: 1px solid #d6d3d1;
+  border: 1px solid var(--color-borde);
   border-radius: 8px;
   background: #fff;
 }
 
 .titulo {
-  margin: 0 0 0.25rem;
+  margin: 0;
   font-size: 1.1rem;
+  color: var(--color-primario);
 }
 
 .ayuda {
-  margin: 0 0 1rem;
-  color: #57534e;
+  margin: 0;
+  color: var(--color-texto);
   font-size: 0.95rem;
 }
 
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 1rem;
+  gap: 0.3rem;
   max-width: 320px;
 }
 
 .campo select,
 .cantidad input {
-  padding: 0.5rem;
-  border: 1px solid #a8a29e;
-  border-radius: 4px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
   font: inherit;
+}
+
+.campo select:focus-visible,
+.cantidad input:focus-visible,
+.boton:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
 }
 
 .lista {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -47,21 +58,23 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #e7e5e4;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-borde);
 }
 
 .info {
   display: flex;
   flex-direction: column;
+  gap: 0.15rem;
 }
 
 .nombre {
   font-weight: 600;
+  color: var(--color-texto);
 }
 
 .detalle {
-  color: #57534e;
+  color: #5b5345;
   font-size: 0.9rem;
 }
 
@@ -78,13 +91,18 @@
 }
 
 .boton {
-  padding: 0.6rem 1rem;
-  border: none;
-  border-radius: 4px;
-  background: #1f6f43;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primario);
   color: #fff;
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--color-primario-oscuro);
 }
 
 .boton:disabled {
@@ -93,18 +111,24 @@
 }
 
 .error {
-  margin-top: 0.75rem;
-  color: #b91c1c;
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 600;
 }
 
 .exito {
-  margin-top: 0.75rem;
-  color: #166534;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #cfe0d6;
+  border-radius: 6px;
+  background: var(--color-exito-fondo);
+  color: var(--color-exito);
   font-weight: 600;
 }
 
 .vacio {
-  color: #57534e;
+  margin: 0;
+  color: #5b5345;
 }
 
 .srOnly {

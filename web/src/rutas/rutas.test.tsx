@@ -68,7 +68,7 @@ describe('Rutas de la app', () => {
     expect(screen.getByLabelText('Correo electrónico')).toBeInTheDocument();
   });
 
-  it('redirige a / cuando ya hay sesión en /iniciar-sesion', async () => {
+  it('redirige a la sección por defecto cuando ya hay sesión en /iniciar-sesion', async () => {
     renderizarApp('/iniciar-sesion', {
       usuario: { id: 1, nombre: 'Rosa Vilte', email: 'rosa@manosquebrada.demo', rol: 'cooperativa', cooperativaId: 1 },
       estado: 'autenticado',
@@ -76,7 +76,7 @@ describe('Rutas de la app', () => {
       sesionVerificada: true,
     });
 
-    expect(await screen.findByText(/Sesión iniciada como/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Gestión de productos' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
   });
 

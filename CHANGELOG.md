@@ -4,6 +4,13 @@ Todos los cambios relevantes del proyecto **Feria Andina** se documentan en este
 
 ## [Unreleased]
 
+### Added
+- Layout web compartido con encabezado, navegación por rol y pie de página, y rutas dedicadas por función para cooperativa (`/cooperativa/productos|pedidos|ventas`) y comprador (`/comprador/catalogo|pedidos`) con redirecciones según sesión/rol.
+- Carrusel de paisajes de Jujuy en la pantalla de inicio de sesión con 8 imágenes locales, controles manuales, indicadores y reproducción automática continua con transición tipo slide (desactivada ante `prefers-reduced-motion`).
+
+### Changed
+- Login y páginas autenticadas reorganizadas en secciones por rol para mejorar la navegación y la visualización de catálogo, pedidos y ventas.
+- Estilos del carrito de pedido alineados a tokens globales y agregado de tokens semánticos de éxito en `web/src/estilos/global.css`.
 
 ## [0.4.0] - 2026-12-09
 

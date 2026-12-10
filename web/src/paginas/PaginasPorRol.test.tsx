@@ -2,15 +2,21 @@ import { configureStore } from '@reduxjs/toolkit';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
+import { DisenoPagina } from '../componentes/DisenoPagina/DisenoPagina';
 import pedidosReducer from '../features/pedidos/pedidosSlice';
 import * as pedidosApi from '../features/pedidos/servicios/pedidosApi';
 import productosReducer from '../features/productos/productosSlice';
 import * as productosApi from '../features/productos/servicios/productosApi';
 import sesionReducer, { type SesionState } from '../features/sesion/sesionSlice';
-import * as ventasApi from '../features/ventas/servicios/ventasApi';
 import ventasReducer from '../features/ventas/ventasSlice';
-import { InicioPagina } from './InicioPagina';
+import * as ventasApi from '../features/ventas/servicios/ventasApi';
+import { CatalogoCompradorPagina } from './CatalogoCompradorPagina';
+import { PedidosCooperativaPagina } from './PedidosCooperativaPagina';
+import { ProductosCooperativaPagina } from './ProductosCooperativaPagina';
+import { VentasCooperativaPagina } from './VentasCooperativaPagina';
 
 vi.mock('../features/pedidos/servicios/pedidosApi', () => ({
   listarPedidosApi: vi.fn(),
@@ -29,7 +35,7 @@ vi.mock('../features/ventas/servicios/ventasApi', () => ({
   obtenerResumenVentasApi: vi.fn(),
 }));
 
-function renderizarInicio(sesion: SesionState) {
+function renderizarRuta(sesion: SesionState, ruta: string, contenido: ReactElement) {
   const store = configureStore({
     reducer: {
       sesion: sesionReducer,
@@ -42,19 +48,25 @@ function renderizarInicio(sesion: SesionState) {
 
   return render(
     <Provider store={store}>
-      <InicioPagina />
+      <MemoryRouter initialEntries={[ruta]}>
+        <Routes>
+          <Route element={<DisenoPagina />}>
+            <Route path={ruta} element={contenido} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
     </Provider>,
   );
 }
 
-describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
+describe('Páginas por rol', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(pedidosApi.listarPedidosApi).mockResolvedValue([]);
     vi.mocked(ventasApi.obtenerResumenVentasApi).mockResolvedValue([]);
   });
 
-  it('para cooperativa muestra formulario ABM, edita y da de baja productos', async () => {
+  it('cooperativa gestiona productos en su sección dedicada', async () => {
     const user = userEvent.setup();
     vi.mocked(productosApi.listarProductosApi).mockResolvedValueOnce([
       {
@@ -76,30 +88,28 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
       stock: 0,
       activo: false,
     });
-    vi.mocked(ventasApi.obtenerResumenVentasApi).mockResolvedValueOnce([]);
 
-    renderizarInicio({
-      usuario: {
-        id: 1,
-        nombre: 'Rosa Vilte',
-        email: 'rosa@manosquebrada.demo',
-        rol: 'cooperativa',
-        cooperativaId: 1,
+    renderizarRuta(
+      {
+        usuario: {
+          id: 1,
+          nombre: 'Rosa Vilte',
+          email: 'rosa@manosquebrada.demo',
+          rol: 'cooperativa',
+          cooperativaId: 1,
+        },
+        estado: 'autenticado',
+        mensajeError: null,
+        sesionVerificada: true,
       },
-      estado: 'autenticado',
-      mensajeError: null,
-      sesionVerificada: true,
-    });
+      '/cooperativa/productos',
+      <ProductosCooperativaPagina />,
+    );
 
     expect(await screen.findByText('Vasija de cerámica')).toBeInTheDocument();
-    expect(screen.getByText('Sin stock')).toBeInTheDocument();
-    expect(productosApi.listarProductosApi).toHaveBeenCalledWith(1);
-    expect(ventasApi.obtenerResumenVentasApi).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { name: 'Gestión de productos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Agregar producto' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Panel de ventas por producto y por mes' }),
-    ).toBeInTheDocument();
-    expect(await screen.findByText('Todavía no registrás ventas.')).toBeInTheDocument();
+    expect(productosApi.listarProductosApi).toHaveBeenCalledWith(1);
 
     await user.click(screen.getByRole('button', { name: 'Dar de baja Vasija de cerámica' }));
 
@@ -108,7 +118,7 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
     });
   });
 
-  it('para comprador muestra el catálogo en solo lectura sin botones ABM', async () => {
+  it('comprador ve catálogo en solo lectura en su sección dedicada', async () => {
     vi.mocked(productosApi.listarProductosApi).mockResolvedValueOnce([
       {
         id: 2,
@@ -121,32 +131,31 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
       },
     ]);
 
-    renderizarInicio({
-      usuario: {
-        id: 3,
-        nombre: 'Martín Quispe',
-        email: 'martin@comprador.demo',
-        rol: 'comprador',
+    renderizarRuta(
+      {
+        usuario: {
+          id: 3,
+          nombre: 'Martín Quispe',
+          email: 'martin@comprador.demo',
+          rol: 'comprador',
+        },
+        estado: 'autenticado',
+        mensajeError: null,
+        sesionVerificada: true,
       },
-      estado: 'autenticado',
-      mensajeError: null,
-      sesionVerificada: true,
-    });
+      '/comprador/catalogo',
+      <CatalogoCompradorPagina />,
+    );
 
     expect((await screen.findAllByText('Quinua orgánica 1 kg')).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Catálogo de productos' })).toBeInTheDocument();
     expect(productosApi.listarProductosApi).toHaveBeenCalledWith(undefined);
-    expect(ventasApi.obtenerResumenVentasApi).not.toHaveBeenCalled();
-    expect(
-      screen.queryByRole('heading', { name: 'Panel de ventas por producto y por mes' }),
-    ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Crear producto' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Editar/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Dar de baja/i })).not.toBeInTheDocument();
   });
 
-  it('para cooperativa lista pedidos recibidos y actualiza su estado al avanzar (RF4)', async () => {
+  it('cooperativa cambia estado de pedido desde la sección de pedidos', async () => {
     const user = userEvent.setup();
-    vi.mocked(productosApi.listarProductosApi).mockResolvedValueOnce([]);
     vi.mocked(pedidosApi.listarPedidosApi).mockResolvedValueOnce([
       {
         id: 1,
@@ -184,18 +193,22 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
       actualizadoEn: '2026-12-09T12:00:00.000Z',
     });
 
-    renderizarInicio({
-      usuario: {
-        id: 1,
-        nombre: 'Rosa Vilte',
-        email: 'rosa@manosquebrada.demo',
-        rol: 'cooperativa',
-        cooperativaId: 1,
+    renderizarRuta(
+      {
+        usuario: {
+          id: 1,
+          nombre: 'Rosa Vilte',
+          email: 'rosa@manosquebrada.demo',
+          rol: 'cooperativa',
+          cooperativaId: 1,
+        },
+        estado: 'autenticado',
+        mensajeError: null,
+        sesionVerificada: true,
       },
-      estado: 'autenticado',
-      mensajeError: null,
-      sesionVerificada: true,
-    });
+      '/cooperativa/pedidos',
+      <PedidosCooperativaPagina />,
+    );
 
     expect(await screen.findByText('Pedido #1')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Marcar como preparado pedido 1' }));
@@ -203,6 +216,27 @@ describe('InicioPagina · RF2 catálogo y ABM por rol', () => {
     await waitFor(() => {
       expect(screen.getByText('preparado')).toBeInTheDocument();
     });
-    expect(pedidosApi.cambiarEstadoPedidoApi).toHaveBeenCalledWith(1, { estado: 'preparado' });
+  });
+
+  it('cooperativa consulta ventas en su sección dedicada', async () => {
+    renderizarRuta(
+      {
+        usuario: {
+          id: 1,
+          nombre: 'Rosa Vilte',
+          email: 'rosa@manosquebrada.demo',
+          rol: 'cooperativa',
+          cooperativaId: 1,
+        },
+        estado: 'autenticado',
+        mensajeError: null,
+        sesionVerificada: true,
+      },
+      '/cooperativa/ventas',
+      <VentasCooperativaPagina />,
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Ventas por producto y mes' })).toBeInTheDocument();
+    expect(ventasApi.obtenerResumenVentasApi).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,4 +1,5 @@
 import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { CarruselJujuy } from '../componentes/CarruselJujuy/CarruselJujuy';
 import { LoginFormulario } from '../componentes/LoginFormulario/LoginFormulario';
 import { iniciarSesion } from '../features/sesion/sesionSlice';
 import estilos from './LoginPagina.module.css';
@@ -14,14 +15,19 @@ export function LoginPagina() {
   }
 
   return (
-    <main className={estilos.contenedor}>
-      <section className={estilos.panel} aria-labelledby="titulo-login">
+    <div className={estilos.contenedor}>
+      <section className={estilos.panelAcceso} aria-labelledby="titulo-login">
+        <p className={estilos.eyebrow}>Ingreso</p>
         <h1 id="titulo-login" className={estilos.titulo}>
           Feria Andina
         </h1>
-        <p className={estilos.subtitulo}>Ingresá con tu cuenta para continuar.</p>
+        <p className={estilos.subtitulo}>
+          Ingresá con tu cuenta.
+        </p>
         <LoginFormulario cargando={cargando} mensajeError={mensajeError} onEnviar={manejarEnvio} />
       </section>
-    </main>
+
+      <CarruselJujuy />
+    </div>
   );
 }

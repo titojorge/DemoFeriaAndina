@@ -134,3 +134,12 @@
 - Decisión: 🟢 aceptado
 - Por qué: La integración conserva el comportamiento de ambas historias sin cambios de contrato ni dependencias nuevas; el único ajuste de código fue en un test, no en la lógica de producción.
 - Cómo lo verificamos: sin marcadores de conflicto en el árbol; `api`: `npm run lint`, `npm test` (138/138) y `npm run build`; `web`: `npm run lint`, `npm test` (27/27) y `npm run build`; revisión 1:1 de `docs/openapi.yaml` contra `api/src/rutas/pedidos.rutas.ts` y `api/src/rutas/ventas.rutas.ts`.
+
+## 2026-12-09 · Rediseño web por rol con rutas, layout y carrusel de Jujuy (UI)
+- Quién: Lucas Ramos
+- Herramienta: OpenCode
+- Prompt (resumido o link a la skill): `.agents/skills/diseno-ui-feria-andina/SKILL.md` — mejorar interfaces existentes separando secciones por rutas según rol/función, agregar header/footer y carrusel de imágenes de Jujuy en login; luego ajustar carrusel a animación tipo slide y autoplay continuo.
+- Qué propuso la IA: Layout común (`DisenoPagina`, `EncabezadoPrincipal`, `PieDePagina`) y rutas por rol (`/cooperativa/productos|pedidos|ventas`, `/comprador/catalogo|pedidos`, redirecciones desde `/` y `/iniciar-sesion`); login con carrusel de 8 imágenes locales de Jujuy (`web/public/*.png`) con controles e indicadores; migración local de hardcodes a tokens en `PedidoCarrito` y tokens semánticos de éxito en `global.css`; actualización de tests de rutas/páginas por rol.
+- Decisión: 🟡 ajustado
+- Por qué: Se aceptó la separación por rol y el layout compartido para mejorar navegación y claridad. Se ajustó el carrusel a pedido del usuario: transición tipo slide y autoplay continuo (sin pausa por hover/foco), manteniendo controles manuales y desactivación por `prefers-reduced-motion` para accesibilidad.
+- Cómo lo verificamos: `web`: `npm run lint` y `npm test -- --run` (28/28) tras el ajuste del carrusel; verificación manual visual pendiente en navegador (mobile 320px/escritorio) para validar encuadre de fotos y ritmo del autoplay.

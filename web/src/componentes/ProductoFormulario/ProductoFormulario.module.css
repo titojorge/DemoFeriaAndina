@@ -43,9 +43,11 @@
   background: var(--color-superficie);
 }
 
-.campo input:focus {
-  outline: 2px solid #d8b48a;
-  outline-offset: 1px;
+.campo input:focus-visible,
+.boton:focus-visible,
+.botonSecundario:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
 }
 
 .error {
