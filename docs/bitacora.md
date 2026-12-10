@@ -143,3 +143,12 @@
 - Decisión: 🟡 ajustado
 - Por qué: Se aceptó la separación por rol y el layout compartido para mejorar navegación y claridad. Se ajustó el carrusel a pedido del usuario: transición tipo slide y autoplay continuo (sin pausa por hover/foco), manteniendo controles manuales y desactivación por `prefers-reduced-motion` para accesibilidad.
 - Cómo lo verificamos: `web`: `npm run lint` y `npm test -- --run` (28/28) tras el ajuste del carrusel; verificación manual visual pendiente en navegador (mobile 320px/escritorio) para validar encuadre de fotos y ritmo del autoplay.
+
+## 2026-12-09 · Propuestas descartadas: PostgreSQL externo en MVP, JWT en `localStorage` y Recharts (#1, #2, #6)
+- Quién: Todo el equipo (registrado por Darío Mamani)
+- Herramienta: Antigravity / OpenCode
+- Prompt (resumido o link a la skill): Evaluar alternativas técnicas propuestas por los asistentes de IA para persistencia (`PostgreSQL` + ORM en Docker), almacenamiento del token de sesión (`localStorage` con header `Authorization: Bearer`) y librería de gráficos (`Recharts` / SVG manual) en el MVP de Feria Andina.
+- Qué propuso la IA: Levantar un contenedor PostgreSQL con cliente SQL desde el setup inicial `#1`, guardar el JWT en `localStorage` del navegador en `#2` para simplificar CORS, y usar `Recharts` como librería de gráficos en `#6`.
+- Decisión: 🔴 descartado
+- Por qué: Se descartó **PostgreSQL externo** en el MVP para eliminar fricción de entorno local y en GitHub Actions (dejando la persistencia JSON tipada y aislada en `api/data/` para migrar a SQL sin tocar rutas ni servicios); se descartó **JWT en `localStorage`** por seguridad (riesgo de exposición ante XSS), optando por cookie `httpOnly` + `SameSite=Lax`; y se descartó **Recharts** por mayor peso de bundle, eligiendo `Chart.js` con registro tree-shaking solo de los módulos necesarios.
+- Cómo lo verificamos: review en equipo, ejecución en limpio de `npm test` (`138/138` en `api/` y `28/28` en `web/`), verificación del tamaño de bundle en `npm run build` y validación visual completa en la demo técnica (escritorio y móvil `390×844`).
